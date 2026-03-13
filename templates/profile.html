@@ -1,0 +1,57 @@
+{% extends "layout.html" %}
+
+{% block title %}Profile - AI Supply Chain{% endblock %}
+
+{% block page_title %}User Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 fw-bold text-primary">Account Details</h6>
+                <a href="{{ url_for('auth.change_password') }}" class="btn btn-sm btn-outline-warning">
+                    <i class="fas fa-key me-1"></i>Change Password
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center mb-4">
+                    <div class="col-md-4 text-center">
+                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-3" style="width: 150px; height: 150px;">
+                            <i class="fas fa-user-circle fa-6x text-secondary"></i>
+                        </div>
+                        <h4 class="fw-bold">{{ current_user.username }}</h4>
+                        <span class="badge bg-primary text-uppercase">{{ current_user.role }}</span>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="small text-muted text-uppercase fw-bold">Username</label>
+                                <p class="h5">{{ current_user.username }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="small text-muted text-uppercase fw-bold">Email Address</label>
+                                <p class="h5">{{ current_user.email }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="small text-muted text-uppercase fw-bold">Member Since</label>
+                                <p class="h5">{{ current_user.created_at.strftime('%B %d, %Y') }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="small text-muted text-uppercase fw-bold">Last Login</label>
+                                <p class="h5">
+                                    {% if current_user.last_login %}
+                                        {{ current_user.last_login.strftime('%B %d, %Y %I:%M %p') }}
+                                    {% else %}
+                                        Never
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

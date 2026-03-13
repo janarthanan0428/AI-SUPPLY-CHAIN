@@ -1,0 +1,1139 @@
+{% extends "layout.html" %}
+
+{% block title %}Supplier Management - AI Supply Chain{% endblock %}
+
+{% block page_title %}Supplier Intelligence Dashboard{% endblock %}
+
+{% block page_actions %}
+<div class="btn-group me-2">
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="refreshSuppliers">
+        <i class="fas fa-sync-alt"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="exportSuppliers">
+        <i class="fas fa-download"></i> Export
+    </button>
+</div>
+<button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
+    <i class="fas fa-plus"></i> Add Supplier
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Supplier Metrics -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Total Suppliers</div>
+                        <div class="h4 mb-0">42</div>
+                    </div>
+                    <div class="icon-circle bg-primary">
+                        <i class="fas fa-industry text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-success">
+                    <i class="fas fa-arrow-up me-1"></i>8% from last quarter
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Avg Reliability</div>
+                        <div class="h4 mb-0">91.5%</div>
+                    </div>
+                    <div class="icon-circle bg-success">
+                        <i class="fas fa-check-circle text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-success">
+                    <i class="fas fa-arrow-up me-1"></i>2.3% improvement
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Avg Lead Time</div>
+                        <div class="h4 mb-0">7.2 days</div>
+                    </div>
+                    <div class="icon-circle bg-warning">
+                        <i class="fas fa-clock text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-danger">
+                    <i class="fas fa-arrow-up me-1"></i>0.5 days longer
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">On-Time Delivery</div>
+                        <div class="h4 mb-0">94.8%</div>
+                    </div>
+                    <div class="icon-circle bg-info">
+                        <i class="fas fa-truck text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-success">
+                    <i class="fas fa-arrow-up me-1"></i>1.2% improvement
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Supplier List -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="fas fa-list me-2"></i>Supplier Directory</h6>
+                <div class="input-group input-group-sm" style="width: 250px;">
+                    <input type="text" class="form-control" placeholder="Search suppliers...">
+                    <button class="btn btn-outline-secondary" type="button">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Supplier</th>
+                                <th>Materials</th>
+                                <th>Reliability</th>
+                                <th>Lead Time</th>
+                                <th>Quality Score</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="supplier-avatar me-3">
+                                            <i class="fas fa-industry"></i>
+                                        </div>
+                                        <div>
+                                            <strong>SteelWorks Ltd.</strong>
+                                            <div class="small text-muted">steel@steelworks.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Raw Steel, Sheets</td>
+                                <td>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-success" style="width: 95%"></div>
+                                    </div>
+                                    <small>95%</small>
+                                </td>
+                                <td>5 days</td>
+                                <td>98%</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewSupplier(this)">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="editSupplier(this)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="supplier-avatar me-3">
+                                            <i class="fas fa-cogs"></i>
+                                        </div>
+                                        <div>
+                                            <strong>Precision Parts Inc.</strong>
+                                            <div class="small text-muted">contact@precisionparts.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Machine Parts, Bearings</td>
+                                <td>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-warning" style="width: 82%"></div>
+                                    </div>
+                                    <small>82%</small>
+                                </td>
+                                <td>10 days</td>
+                                <td>94%</td>
+                                <td><span class="badge bg-warning">Delayed</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewSupplier(this)">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="editSupplier(this)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="supplier-avatar me-3">
+                                            <i class="fas fa-bolt"></i>
+                                        </div>
+                                        <div>
+                                            <strong>ElectroTech Solutions</strong>
+                                            <div class="small text-muted">sales@electrotech.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Electrical Components</td>
+                                <td>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-success" style="width: 97%"></div>
+                                    </div>
+                                    <small>97%</small>
+                                </td>
+                                <td>3 days</td>
+                                <td>99%</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewSupplier(this)">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="editSupplier(this)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="supplier-avatar me-3">
+                                            <i class="fas fa-box"></i>
+                                        </div>
+                                        <div>
+                                            <strong>Packaging Pros</strong>
+                                            <div class="small text-muted">info@packagingpros.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Packaging Material</td>
+                                <td>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-danger" style="width: 75%"></div>
+                                    </div>
+                                    <small>75%</small>
+                                </td>
+                                <td>14 days</td>
+                                <td>88%</td>
+                                <td><span class="badge bg-danger">Critical</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewSupplier(this)">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="editSupplier(this)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="supplier-avatar me-3">
+                                            <i class="fas fa-tint"></i>
+                                        </div>
+                                        <div>
+                                            <strong>ChemiCorp Industries</strong>
+                                            <div class="small text-muted">orders@chemicorp.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Chemicals, Solvents</td>
+                                <td>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-success" style="width: 90%"></div>
+                                    </div>
+                                    <small>90%</small>
+                                </td>
+                                <td>7 days</td>
+                                <td>96%</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewSupplier(this)">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="editSupplier(this)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <nav aria-label="Supplier pagination">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#">Previous</a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        
+        <!-- Supplier Performance Chart -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-chart-line me-2"></i>Supplier Performance Trends</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="supplierPerformanceChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Supplier Insights & Actions -->
+    <div class="col-lg-4 mb-4">
+        <!-- AI Insights -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-robot me-2"></i>AI Supplier Insights</h6>
+            </div>
+            <div class="card-body">
+                <div class="insight-list">
+                    <div class="insight-item critical">
+                        <div class="insight-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h6>High-Risk Supplier</h6>
+                            <p>Packaging Pros has 75% reliability. Consider alternatives.</p>
+                            <button class="btn btn-sm btn-danger" onclick="viewAlternatives('Packaging Pros')">View Alternatives</button>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-item warning">
+                        <div class="insight-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h6>Lead Time Alert</h6>
+                            <p>Precision Parts lead time increased by 2 days. Review contract.</p>
+                            <button class="btn btn-sm btn-warning" onclick="reviewContract('Precision Parts')">Review Contract</button>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-item success">
+                        <div class="insight-icon">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h6>Top Performer</h6>
+                            <p>ElectroTech Solutions consistently delivers 99% quality.</p>
+                            <button class="btn btn-sm btn-success" onclick="increaseOrders('ElectroTech Solutions')">Increase Orders</button>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-item info">
+                        <div class="insight-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h6>Cost Saving Opportunity</h6>
+                            <p>Consolidate orders with SteelWorks for 15% bulk discount.</p>
+                            <button class="btn btn-sm btn-info" onclick="optimizeOrdersWithSupplier('SteelWorks')">Optimize Orders</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="generateSupplierReport()">
+                        <i class="fas fa-file-pdf me-2"></i>Generate Performance Report
+                    </button>
+                    <button class="btn btn-outline-success" onclick="sendSupplierSurvey()">
+                        <i class="fas fa-envelope me-2"></i>Send Quality Survey
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="auditSuppliers()">
+                        <i class="fas fa-clipboard-check me-2"></i>Run Supplier Audit
+                    </button>
+                    <button class="btn btn-outline-info" onclick="analyzeSupplierRisk()">
+                        <i class="fas fa-chart-pie me-2"></i>Analyze Risk Factors
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Supplier Categories -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-tags me-2"></i>Supplier Categories</h6>
+            </div>
+            <div class="card-body">
+                <div class="category-list">
+                    <div class="category-item">
+                        <span class="category-badge bg-primary">A-Class</span>
+                        <span class="category-count">8 suppliers</span>
+                        <div class="category-desc">Strategic partners</div>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-badge bg-success">B-Class</span>
+                        <span class="category-count">15 suppliers</span>
+                        <div class="category-desc">Regular suppliers</div>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-badge bg-warning">C-Class</span>
+                        <span class="category-count">12 suppliers</span>
+                        <div class="category-desc">Occasional use</div>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-badge bg-danger">D-Class</span>
+                        <span class="category-count">7 suppliers</span>
+                        <div class="category-desc">Under review</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Supplier Modal -->
+<div class="modal fade" id="addSupplierModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Supplier</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addSupplierForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Supplier Name *</label>
+                            <input type="text" class="form-control" id="newSuppName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Contact Person</label>
+                            <input type="text" class="form-control" id="newSuppContact">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="newSuppEmail" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="newSuppPhone">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Materials Supplied *</label>
+                        <textarea class="form-control" id="newSuppMaterials" rows="2" required></textarea>
+                        <div class="form-text">Comma-separated list of materials</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Initial Reliability Score</label>
+                            <input type="number" class="form-control" id="newSuppReliability" min="0" max="100" value="85">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Expected Lead Time (days)</label>
+                            <input type="number" class="form-control" id="newSuppLeadTime" min="1" value="7">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Quality Score</label>
+                            <input type="number" class="form-control" id="newSuppQuality" min="0" max="100" value="90">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Supplier Category</label>
+                        <select class="form-select">
+                            <option value="A">A-Class (Strategic)</option>
+                            <option value="B" selected>B-Class (Regular)</option>
+                            <option value="C">C-Class (Occasional)</option>
+                            <option value="D">D-Class (Trial)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Additional Notes</label>
+                        <textarea class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="addSupplier()">
+                    <i class="fas fa-save me-2"></i>Add Supplier
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.supplier-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+}
+
+.insight-list {
+    margin: -10px;
+}
+
+.insight-item {
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: start;
+}
+
+.insight-item.critical {
+    background: rgba(231, 76, 60, 0.1);
+    border-left: 4px solid #e74c3c;
+}
+
+.insight-item.warning {
+    background: rgba(243, 156, 18, 0.1);
+    border-left: 4px solid #f39c12;
+}
+
+.insight-item.success {
+    background: rgba(46, 204, 113, 0.1);
+    border-left: 4px solid #2ecc71;
+}
+
+.insight-item.info {
+    background: rgba(52, 152, 219, 0.1);
+    border-left: 4px solid #3498db;
+}
+
+.insight-icon {
+    margin-right: 15px;
+    font-size: 20px;
+}
+
+.insight-item.critical .insight-icon {
+    color: #e74c3c;
+}
+
+.insight-item.warning .insight-icon {
+    color: #f39c12;
+}
+
+.insight-item.success .insight-icon {
+    color: #2ecc71;
+}
+
+.insight-item.info .insight-icon {
+    color: #3498db;
+}
+
+.insight-content h6 {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.insight-content p {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.category-list {
+    margin: -5px;
+}
+
+.category-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.category-item:last-child {
+    border-bottom: none;
+}
+
+.category-badge {
+    width: 60px;
+    text-align: center;
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-right: 10px;
+}
+
+.category-count {
+    flex: 1;
+    font-weight: 600;
+}
+
+.category-desc {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize supplier chart
+    initializeSupplierChart();
+    
+    // Refresh button
+    document.getElementById('refreshSuppliers').addEventListener('click', function() {
+        refreshSupplierData();
+    });
+    
+    // Export button
+    document.getElementById('exportSuppliers').addEventListener('click', function() {
+        exportSupplierData();
+    });
+});
+
+function initializeSupplierChart() {
+    const ctx = document.getElementById('supplierPerformanceChart');
+    if (!ctx) return;
+    
+    new Chart(ctx.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+                label: 'Reliability %',
+                data: [88, 90, 89, 92, 91, 94],
+                borderColor: '#2ecc71',
+                backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }, {
+                label: 'Quality Score %',
+                data: [85, 88, 90, 92, 93, 95],
+                borderColor: '#3498db',
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                borderDash: [5, 5],
+                tension: 0.4
+            }, {
+                label: 'On-time Delivery %',
+                data: [82, 85, 87, 90, 92, 94],
+                borderColor: '#f39c12',
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                borderDash: [2, 2],
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    min: 75,
+                    max: 100
+                }
+            }
+        }
+    });
+}
+
+function refreshSupplierData() {
+    showLoading('Refreshing supplier data...');
+    
+    setTimeout(() => {
+        hideLoading();
+        // Randomize some progress bars to simulate data change
+        document.querySelectorAll('.progress-bar').forEach(bar => {
+            const width = Math.floor(Math.random() * 40) + 60; // 60-100
+            bar.style.width = width + '%';
+            bar.parentElement.nextElementSibling.innerText = width + '%';
+        });
+        showToast('Supplier data refreshed', 'success');
+    }, 1000);
+}
+
+function exportSupplierData() {
+    showLoading('Exporting supplier data...');
+    
+    setTimeout(() => {
+        try {
+            const rows = Array.from(document.querySelectorAll('table tbody tr'));
+            const data = rows.map(row => {
+                return {
+                    Supplier: row.querySelector('strong')?.innerText.trim(),
+                    Email: row.querySelector('.text-muted')?.innerText.trim(),
+                    Category: row.cells[1]?.innerText.trim(),
+                    Reliability: row.cells[2]?.innerText.trim(),
+                    LeadTime: row.cells[3]?.innerText.trim(),
+                    Quality: row.cells[4]?.innerText.trim(),
+                    Status: row.cells[5]?.innerText.trim()
+                };
+            });
+            
+            const headers = ["Supplier", "Email", "Category", "Reliability", "LeadTime", "Quality", "Status"];
+            const csvContent = [
+                headers.join(','),
+                ...data.map(row => headers.map(h => `"${(row[h]||'').replace(/"/g, '""')}"`).join(','))
+            ].join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `suppliers_export.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            hideLoading();
+            showToast('Supplier data exported (CSV)', 'success');
+        } catch(e) {
+            hideLoading();
+            showToast('Export failed', 'error');
+        }
+    }, 1000);
+}
+
+function addSupplier() {
+    // 1. Get Values from Form Inputs with specific IDs (we need to add IDs to the form first)
+    const name = document.getElementById('newSuppName').value;
+    const email = document.getElementById('newSuppEmail').value;
+    const materials = document.getElementById('newSuppMaterials').value;
+    const reliability = document.getElementById('newSuppReliability').value || 85;
+    const leadTime = document.getElementById('newSuppLeadTime').value || 7;
+    const quality = document.getElementById('newSuppQuality').value || 90;
+
+    // Validation
+    if(!name || !email) {
+        showToast("Name and Email are required", "error");
+        return;
+    }
+
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addSupplierModal'));
+    modal.hide();
+
+    showLoading('Onboarding new supplier...');
+    
+    setTimeout(() => {
+        hideLoading();
+        
+        // 2. DOM Manipulation: Add Row to Table
+        const tableBody = document.querySelector('table tbody');
+        
+        // Determing badge color based on random check or defaults
+        // Create HTML string
+        const newRowHtml = `
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <div class="supplier-avatar me-3">
+                            <i class="fas fa-industry"></i>
+                        </div>
+                        <div>
+                            <strong>${name}</strong>
+                            <div class="small text-muted">${email}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>${materials}</td>
+                <td>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-info" style="width: ${reliability}%"></div>
+                    </div>
+                    <small>${reliability}%</small>
+                </td>
+                <td>${leadTime} days</td>
+                <td>${quality}%</td>
+                <td><span class="badge bg-success">New</span></td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="viewSupplier(this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-warning" onclick="editSupplier(this)">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+        
+        // Insert at first position
+        tableBody.insertAdjacentHTML('afterbegin', newRowHtml);
+        
+        showToast(`Supplier ${name} added successfully!`, 'success');
+        
+        // 3. Update top metric (Total Suppliers)
+        const totalCard = document.querySelector('.card-body .h4');
+        if(totalCard) {
+            let count = parseInt(totalCard.innerText) || 42;
+            totalCard.innerText = count + 1;
+        }
+
+        // Reset Form
+        document.getElementById('addSupplierForm').reset();
+        
+    }, 1200);
+}
+
+function generateSupplierReport() {
+    showLoading('Generating supplier report...');
+    
+    setTimeout(() => {
+        try {
+            if (typeof window.jspdf === 'undefined') {
+                throw new Error("PDF library not loaded");
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(22);
+            doc.setTextColor(44, 62, 80);
+            doc.text("Supplier Performance Report", 20, 20);
+            
+            doc.setFontSize(12);
+            doc.setTextColor(100);
+            doc.text(`Generated: ${new Date().toLocaleString()}`, 20, 30);
+            
+            doc.setLineWidth(0.5);
+            doc.line(20, 35, 190, 35);
+            
+            doc.setFontSize(14);
+            doc.setTextColor(0);
+            doc.text("Supplier Rankings", 20, 45);
+            
+            let y = 55;
+            const rows = document.querySelectorAll('table tbody tr');
+            
+            rows.forEach((row, index) => {
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                const name = row.querySelector('strong')?.innerText.trim() || "Unknown Supplier";
+                const category = row.cells[1]?.innerText.trim() || "";
+                const score = row.cells[4]?.innerText.trim() || "0%";
+                
+                doc.setFontSize(12);
+                doc.text(`${index + 1}. ${name}`, 25, y);
+                doc.setFontSize(10);
+                doc.text(`${category} | Score: ${score}`, 30, y + 5);
+                
+                y += 15;
+            });
+            
+            doc.save('supplier_performance_report.pdf');
+            showToast('Supplier report downloaded', 'success');
+        } catch (error) {
+            console.error(error);
+            showToast('Error generating report: ' + error.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    }, 500);
+}
+
+function sendSupplierSurvey() {
+    showLoading('Sending quality survey...');
+    
+    setTimeout(() => {
+        hideLoading();
+        showToast('Quality survey sent to suppliers', 'success');
+    }, 1500);
+}
+
+function auditSuppliers() {
+    showLoading('Running supplier audit...');
+    
+    setTimeout(() => {
+        hideLoading();
+        showToast('Supplier audit completed', 'success');
+    }, 2500);
+}
+
+function analyzeSupplierRisk() {
+    showLoading('Analyzing supplier risk...');
+    
+    setTimeout(() => {
+        hideLoading();
+        showToast('Risk analysis completed', 'success');
+    }, 2000);
+}
+
+function viewSupplier(btn) {
+    const row = btn.closest('tr');
+    const name = row.querySelector('strong').innerText;
+    const category = row.cells[1].innerText;
+    const reliability = row.cells[2].innerText;
+    
+    // Create and show modal
+    const modalHtml = `
+        <div class="modal fade" id="viewSupplierModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">${name}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p><strong>Category:</strong> ${category}</p>
+                        <p><strong>Reliability:</strong> ${reliability}</p>
+                        <p><strong>Status:</strong> Active</p>
+                        <hr>
+                        <h6>Performance History</h6>
+                        <canvas id="supplierMiniChart" height="100"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    const existing = document.getElementById('viewSupplierModal');
+    if(existing) {
+        const instance = bootstrap.Modal.getInstance(existing);
+        if(instance) instance.dispose();
+        existing.remove();
+    }
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = new bootstrap.Modal(document.getElementById('viewSupplierModal'));
+    modal.show();
+}
+
+// Helper to cleanup modals
+function cleanupModal(id) {
+    const el = document.getElementById(id);
+    if(el) {
+        const instance = bootstrap.Modal.getInstance(el);
+        if(instance) instance.dispose();
+        el.remove();
+    }
+}
+
+// AI Recommendation Handlers
+function viewAlternatives(supplierName) {
+    showToast(`Searching specific alternatives for ${supplierName}...`, "info");
+    setTimeout(() => {
+        const modalHtml = `
+            <div class="modal fade" id="alternativesModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Alternatives for ${supplierName}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Supplier</th>
+                                        <th>Reliability</th>
+                                        <th>Price Variance</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Global Packagers Inc.</strong></td>
+                                        <td>92%</td>
+                                        <td>+2%</td>
+                                        <td><button class="btn btn-sm btn-primary" onclick="initiateNegotiation('Global Packagers Inc.')">Connect</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>EcoWrap Solutions</strong></td>
+                                        <td>88%</td>
+                                        <td>-5%</td>
+                                        <td><button class="btn btn-sm btn-primary" onclick="initiateNegotiation('EcoWrap Solutions')">Connect</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        cleanupModal('alternativesModal');
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        new bootstrap.Modal(document.getElementById('alternativesModal')).show();
+    }, 1000);
+}
+
+function reviewContract(supplierName) {
+    showToast(`Analyzing contract terms for ${supplierName}...`, "info");
+    setTimeout(() => {
+        const modalHtml = `
+            <div class="modal fade" id="contractModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Contract Review: ${supplierName}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="alert alert-warning">
+                                <strong>Lead Time Violation Detected</strong>
+                            </div>
+                            <p>Clause 4.2 (Delivery Times) allows for penalty enforcement if delay > 48 hours.</p>
+                            <p><strong>Recommendation:</strong> Send formal notice of violation.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ignore</button>
+                            <button type="button" class="btn btn-warning" onclick="sendNotice('${supplierName}')">Send Notice</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        cleanupModal('contractModal');
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        new bootstrap.Modal(document.getElementById('contractModal')).show();
+    }, 1000);
+}
+
+function sendNotice(target) {
+    cleanupModal('contractModal');
+    showToast(`Formal notice sent to ${target}`, "success");
+}
+
+function increaseOrders(supplierName) {
+    showToast(`Calculating optimal order increase for ${supplierName}...`, "info");
+    setTimeout(() => {
+        const modalHtml = `
+            <div class="modal fade" id="orderIncreaseModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Increase Allocation: ${supplierName}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Performance Metrics indicate high reliability.</p>
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <h6>Proposed Change</h6>
+                                    <p class="mb-0">Current: 20% share → <strong>New: 30% share</strong></p>
+                                    <small class="text-success">+10% volume increase</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-success" onclick="approveIncrease('${supplierName}')">Approve PO</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        cleanupModal('orderIncreaseModal');
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        new bootstrap.Modal(document.getElementById('orderIncreaseModal')).show();
+    }, 1000);
+}
+
+function approveIncrease(target) {
+    cleanupModal('orderIncreaseModal');
+    showToast(`Allocation for ${target} updated. PO created.`, "success");
+}
+
+function optimizeOrdersWithSupplier(supplierName) {
+     showToast(`Simulating consolidation scenarios for ${supplierName}...`, "info");
+     setTimeout(() => {
+         const modalHtml = `
+            <div class="modal fade" id="consolidationModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Optimization: ${supplierName}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p><strong>Opportunity:</strong> Combine weekly shipments into bi-weekly bulk freight.</p>
+                            <ul>
+                                <li>Current Shipping Cost: $4,200/mo</li>
+                                <li>Projected Cost: $3,570/mo</li>
+                                <li><strong>Savings:</strong> $630/mo (15%)</li>
+                            </ul>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-success" onclick="applyConsolidation('${supplierName}')">Apply New Schedule</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        cleanupModal('consolidationModal');
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        new bootstrap.Modal(document.getElementById('consolidationModal')).show();
+     }, 1000);
+}
+
+function initiateNegotiation(target) {
+    const m = bootstrap.Modal.getInstance(document.getElementById('alternativesModal'));
+    if(m) m.hide();
+    showToast(`Initiating onboarding workflow for ${target}`, "success");
+}
+
+function applyConsolidation(target) {
+    const m = bootstrap.Modal.getInstance(document.getElementById('consolidationModal'));
+    if(m) m.hide();
+    showToast(`Shipping schedule updated for ${target}`, "success");
+}
+
+function editSupplier(btn) {
+    const row = btn.closest('tr');
+    const name = row.querySelector('strong').innerText;
+    
+    if(confirm(`Edit details for ${name}?`)) {
+        // In a real app, open a form. Here we simulate.
+        const newName = prompt("Update Supplier Name:", name);
+        if(newName && newName !== name) {
+            row.querySelector('strong').innerText = newName;
+            showToast("Supplier name updated successfully", "success");
+        }
+    }
+}
+</script>
+{% endblock %}

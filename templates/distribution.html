@@ -1,0 +1,1505 @@
+{% extends "layout.html" %}
+
+{% block title %}Distribution & Logistics - AI Supply Chain{% endblock %}
+
+{% block page_title %}AI Logistics Optimization{% endblock %}
+
+{% block page_actions %}
+<div class="btn-group me-2">
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="refreshDistribution">
+        <i class="fas fa-sync-alt"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="exportRoutes">
+        <i class="fas fa-download"></i> Export Routes
+    </button>
+</div>
+<button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#optimizeRoutesModal">
+    <i class="fas fa-route"></i> Optimize Routes
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Logistics Metrics -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Active Deliveries</div>
+                        <div class="h4 mb-0">24</div>
+                    </div>
+                    <div class="icon-circle bg-primary">
+                        <i class="fas fa-truck text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-success">
+                    <i class="fas fa-arrow-down me-1"></i>3 from yesterday
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">On-Time Delivery</div>
+                        <div class="h4 mb-0">94.3%</div>
+                    </div>
+                    <div class="icon-circle bg-success">
+                        <i class="fas fa-check-circle text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-success">
+                    <i class="fas fa-arrow-up me-1"></i>1.8% improvement
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Avg Transit Time</div>
+                        <div class="h4 mb-0">2.4 days</div>
+                    </div>
+                    <div class="icon-circle bg-warning">
+                        <i class="fas fa-clock text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-danger">
+                    <i class="fas fa-arrow-up me-1"></i>0.3 days longer
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Fuel Efficiency</div>
+                        <div class="h4 mb-0">8.2 km/L</div>
+                    </div>
+                    <div class="icon-circle bg-info">
+                        <i class="fas fa-gas-pump text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-success">
+                    <i class="fas fa-arrow-up me-1"></i>0.4 km/L better
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Map Visualization -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="fas fa-map me-2"></i>Live Distribution Map</h6>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-secondary active" data-view="routes">Routes</button>
+                    <button class="btn btn-sm btn-outline-secondary" data-view="vehicles">Vehicles</button>
+                    <button class="btn btn-sm btn-outline-secondary" data-view="delays">Delays</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="distribution-map">
+                    <!-- Map placeholder - in production would use Google Maps/Leaflet -->
+                    <div class="map-container">
+                        <div class="map-grid">
+                            <!-- Warehouse -->
+                            <div class="map-node warehouse" style="top: 40%; left: 20%;">
+                                <div class="node-icon">
+                                    <i class="fas fa-warehouse"></i>
+                                </div>
+                                <div class="node-label">Main Warehouse</div>
+                            </div>
+                            
+                            <!-- Vehicles -->
+                            <div class="map-node vehicle" style="top: 30%; left: 40%;">
+                                <div class="node-icon">
+                                    <i class="fas fa-truck"></i>
+                                </div>
+                                <div class="node-label">Truck #101</div>
+                                <div class="node-status on-time">On Time</div>
+                            </div>
+                            
+                            <div class="map-node vehicle delayed" style="top: 50%; left: 60%;">
+                                <div class="node-icon">
+                                    <i class="fas fa-truck"></i>
+                                </div>
+                                <div class="node-label">Truck #102</div>
+                                <div class="node-status delayed">Delayed 45m</div>
+                            </div>
+                            
+                            <div class="map-node vehicle" style="top: 70%; left: 35%;">
+                                <div class="node-icon">
+                                    <i class="fas fa-truck"></i>
+                                </div>
+                                <div class="node-label">Truck #103</div>
+                                <div class="node-status on-time">On Time</div>
+                            </div>
+                            
+                            <!-- Destinations -->
+                            <div class="map-node destination" style="top: 20%; left: 70%;">
+                                <div class="node-icon">
+                                    <i class="fas fa-store"></i>
+                                </div>
+                                <div class="node-label">Retail Store A</div>
+                            </div>
+                            
+                            <div class="map-node destination" style="top: 60%; left: 80%;">
+                                <div class="node-icon">
+                                    <i class="fas fa-store"></i>
+                                </div>
+                                <div class="node-label">Retail Store B</div>
+                            </div>
+                            
+                            <!-- Routes -->
+                            <div class="map-route" style="top: 40%; left: 20%; width: 20%;"></div>
+                            <div class="map-route delayed-route" style="top: 50%; left: 40%; width: 20%;"></div>
+                            <div class="map-route" style="top: 70%; left: 20%; width: 15%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <span class="legend-color warehouse"></span>
+                            <span>Warehouse</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color vehicle"></span>
+                            <span>Vehicle</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color destination"></span>
+                            <span>Destination</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color on-time"></span>
+                            <span>On Time</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color delayed"></span>
+                            <span>Delayed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Delivery Schedule -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Delivery Schedule</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Vehicle</th>
+                                <th>Route</th>
+                                <th>Departure</th>
+                                <th>ETA</th>
+                                <th>Status</th>
+                                <th>Load</th>
+                                <th>Driver</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="vehicle-icon me-2">
+                                            <i class="fas fa-truck"></i>
+                                        </div>
+                                        <div>
+                                            <strong>Truck #101</strong>
+                                            <div class="small text-muted">Capacity: 5 tons</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Warehouse → Store A → Store C</td>
+                                <td>08:30 AM</td>
+                                <td>11:45 AM</td>
+                                <td><span class="badge bg-success">On Time</span></td>
+                                <td>85%</td>
+                                <td>Rajesh Kumar</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="contactDriver(this)">
+                                        <i class="fas fa-phone"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info" onclick="trackVehicle(this)">
+                                        <i class="fas fa-map-marked-alt"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="vehicle-icon me-2">
+                                            <i class="fas fa-truck"></i>
+                                        </div>
+                                        <div>
+                                            <strong>Truck #102</strong>
+                                            <div class="small text-muted">Capacity: 8 tons</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Warehouse → Store B → Store D</td>
+                                <td>09:00 AM</td>
+                                <td>12:30 PM</td>
+                                <td><span class="badge bg-warning">Delayed 45m</span></td>
+                                <td>92%</td>
+                                <td>Anil Patel</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="contactDriver(this)">
+                                        <i class="fas fa-phone"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="rerouteTruck(this)">
+                                        <i class="fas fa-redo-alt"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="vehicle-icon me-2">
+                                            <i class="fas fa-shipping-fast"></i>
+                                        </div>
+                                        <div>
+                                            <strong>Van #201</strong>
+                                            <div class="small text-muted">Capacity: 2 tons</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Warehouse → Store E → Store F</td>
+                                <td>10:15 AM</td>
+                                <td>01:30 PM</td>
+                                <td><span class="badge bg-success">On Time</span></td>
+                                <td>78%</td>
+                                <td>Priya Sharma</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="contactDriver(this)">
+                                        <i class="fas fa-phone"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info" onclick="trackVehicle(this)">
+                                        <i class="fas fa-map-marked-alt"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="vehicle-icon me-2">
+                                            <i class="fas fa-truck"></i>
+                                        </div>
+                                        <div>
+                                            <strong>Truck #103</strong>
+                                            <div class="small text-muted">Capacity: 6 tons</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Warehouse → Store G → Store H</td>
+                                <td>11:00 AM</td>
+                                <td>03:00 PM</td>
+                                <td><span class="badge bg-success">On Time</span></td>
+                                <td>65%</td>
+                                <td>Sanjay Gupta</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="contactDriver(this)">
+                                        <i class="fas fa-phone"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info" onclick="trackVehicle(this)">
+                                        <i class="fas fa-map-marked-alt"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Optimization Panel -->
+    <div class="col-lg-4 mb-4">
+        <!-- AI Recommendations -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-robot me-2"></i>AI Route Optimizations</h6>
+            </div>
+            <div class="card-body">
+                <div class="optimization-list">
+                    <div class="optimization-item">
+                        <div class="optimization-icon bg-success">
+                            <i class="fas fa-route"></i>
+                        </div>
+                        <div class="optimization-content">
+                            <h6>Route Optimization Available</h6>
+                            <p>Alternative route saves 45 mins for Truck #102</p>
+                            <button class="btn btn-sm btn-success" onclick="applyRouteOptimization()">
+                                Apply Optimization
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="optimization-item">
+                        <div class="optimization-icon bg-warning">
+                            <i class="fas fa-gas-pump"></i>
+                        </div>
+                        <div class="optimization-content">
+                            <h6>Fuel Efficiency Alert</h6>
+                            <p>Truck #101 fuel efficiency below target by 12%</p>
+                            <button class="btn btn-sm btn-warning" onclick="showFuelAnalysis()">
+                                View Analysis
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="optimization-item">
+                        <div class="optimization-icon bg-info">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <div class="optimization-content">
+                            <h6>Load Consolidation</h6>
+                            <p>Combine Van #201 & Truck #103 to save ₹8,500</p>
+                            <button class="btn btn-sm btn-info" onclick="showConsolidation()">
+                                View Plan
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="optimization-item">
+                        <div class="optimization-icon bg-primary">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="optimization-content">
+                            <h6>Schedule Adjustment</h6>
+                            <p>Shift morning deliveries by 30 mins to avoid traffic</p>
+                            <button class="btn btn-sm btn-primary" onclick="adjustSchedule()">
+                                Adjust Schedule
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Weather & Traffic -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-cloud-sun me-2"></i>Weather & Traffic Alerts</h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Traffic Alert:</strong> Heavy congestion on NH-48 (Delhi-Gurgaon)
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-cloud-rain me-2"></i>
+                    <strong>Weather Alert:</strong> Light rain expected in Northern routes
+                </div>
+                
+                <div class="weather-info">
+                    <div class="weather-item">
+                        <div class="weather-label">Current Temp</div>
+                        <div class="weather-value">28°C</div>
+                    </div>
+                    <div class="weather-item">
+                        <div class="weather-label">Visibility</div>
+                        <div class="weather-value">Good</div>
+                    </div>
+                    <div class="weather-item">
+                        <div class="weather-label">Road Conditions</div>
+                        <div class="weather-value">Normal</div>
+                    </div>
+                </div>
+                
+                <div class="traffic-status">
+                    <h6>Traffic Status:</h6>
+                    <div class="traffic-level">
+                        <span class="traffic-label">City Center:</span>
+                        <span class="traffic-badge heavy">Heavy</span>
+                    </div>
+                    <div class="traffic-level">
+                        <span class="traffic-label">Highways:</span>
+                        <span class="traffic-badge moderate">Moderate</span>
+                    </div>
+                    <div class="traffic-level">
+                        <span class="traffic-label">Industrial Area:</span>
+                        <span class="traffic-badge light">Light</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="dispatchNewVehicle()">
+                        <i class="fas fa-plus-circle me-2"></i>Dispatch New Vehicle
+                    </button>
+                    <button class="btn btn-outline-success" onclick="runRouteOptimization()">
+                        <i class="fas fa-calculator me-2"></i>Run Route Optimization
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="checkVehicleMaintenance()">
+                        <i class="fas fa-wrench me-2"></i>Check Maintenance
+                    </button>
+                    <button class="btn btn-outline-info" onclick="generateDeliveryReport()">
+                        <i class="fas fa-file-alt me-2"></i>Generate Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optimize Routes Modal -->
+<div class="modal fade" id="optimizeRoutesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">AI Route Optimization</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="optimizeRoutesForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Optimization Type</label>
+                            <select class="form-select">
+                                <option value="time">Minimize Delivery Time</option>
+                                <option value="cost">Minimize Fuel Cost</option>
+                                <option value="distance">Minimize Distance</option>
+                                <option value="balanced">Balanced Optimization</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Time Window</label>
+                            <select class="form-select">
+                                <option value="morning">Morning (6 AM - 12 PM)</option>
+                                <option value="afternoon" selected>Afternoon (12 PM - 6 PM)</option>
+                                <option value="evening">Evening (6 PM - 10 PM)</option>
+                                <option value="night">Night (10 PM - 6 AM)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Include Constraints</label>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="trafficConstraint" checked>
+                                    <label class="form-check-label" for="trafficConstraint">
+                                        Real-time Traffic
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="weatherConstraint" checked>
+                                    <label class="form-check-label" for="weatherConstraint">
+                                        Weather Conditions
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="vehicleConstraint">
+                                    <label class="form-check-label" for="vehicleConstraint">
+                                        Vehicle Capacity
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Optimization Priority</label>
+                        <div class="form-range" id="prioritySlider"></div>
+                        <div class="d-flex justify-content-between">
+                            <span>Cost Savings</span>
+                            <span id="priorityValue">Balanced</span>
+                            <span>Time Savings</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Additional Parameters</label>
+                        <textarea class="form-control" rows="2" placeholder="Special instructions, road restrictions, etc."></textarea>
+                    </div>
+                </form>
+                
+                <div class="optimization-preview mt-3">
+                    <h6>Expected Results:</h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="result-card">
+                                <div class="result-value">-45m</div>
+                                <div class="result-label">Time Saved</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="result-card">
+                                <div class="result-value">-12%</div>
+                                <div class="result-label">Fuel Saved</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="result-card">
+                                <div class="result-value">+8%</div>
+                                <div class="result-label">Efficiency Gain</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="result-card">
+                                <div class="result-value">₹8,500</div>
+                                <div class="result-label">Cost Saved</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="runOptimization()">
+                    <i class="fas fa-bolt me-2"></i>Run Optimization
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.distribution-map {
+    position: relative;
+    height: 400px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.map-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.map-grid {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.map-node {
+    position: absolute;
+    text-align: center;
+    transform: translate(-50%, -50%);
+}
+
+.map-node .node-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+    color: white;
+    font-size: 20px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+}
+
+.map-node.warehouse .node-icon {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.map-node.vehicle .node-icon {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.map-node.vehicle.delayed .node-icon {
+    background: linear-gradient(135deg, #f39c12 0%, #d35400 100%);
+}
+
+.map-node.destination .node-icon {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+}
+
+.node-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2c3e50;
+    background: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.node-status {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    margin-top: 2px;
+    display: inline-block;
+}
+
+.node-status.on-time {
+    background: #d5f4e6;
+    color: #27ae60;
+}
+
+.node-status.delayed {
+    background: #fdebd0;
+    color: #d35400;
+}
+
+.map-route {
+    position: absolute;
+    height: 3px;
+    background: linear-gradient(90deg, #3498db 0%, #2ecc71 100%);
+    border-radius: 3px;
+    transform: rotate(45deg);
+    animation: pulse 2s infinite;
+}
+
+.map-route.delayed-route {
+    background: linear-gradient(90deg, #f39c12 0%, #e74c3c 100%);
+}
+
+@keyframes pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+}
+
+.map-legend {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    background: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+.legend-color.warehouse {
+    background: #e74c3c;
+}
+
+.legend-color.vehicle {
+    background: #3498db;
+}
+
+.legend-color.destination {
+    background: #2ecc71;
+}
+
+.legend-color.on-time {
+    background: #d5f4e6;
+}
+
+.legend-color.delayed {
+    background: #fdebd0;
+}
+
+.vehicle-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.optimization-list {
+    margin: -10px;
+}
+
+.optimization-item {
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: start;
+    background: #f8f9fa;
+}
+
+.optimization-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.optimization-content h6 {
+    margin-bottom: 5px;
+    font-size: 14px;
+    color: #2c3e50;
+}
+
+.optimization-content p {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.weather-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.weather-item {
+    text-align: center;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.weather-label {
+    font-size: 11px;
+    color: #7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+}
+
+.weather-value {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.traffic-status {
+    margin-top: 15px;
+}
+
+.traffic-level {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.traffic-level:last-child {
+    border-bottom: none;
+}
+
+.traffic-label {
+    font-size: 13px;
+    color: #666;
+}
+
+.traffic-badge {
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.traffic-badge.heavy {
+    background: #fdebd0;
+    color: #d35400;
+}
+
+.traffic-badge.moderate {
+    background: #d5f4e6;
+    color: #27ae60;
+}
+
+.traffic-badge.light {
+    background: #d6eaf8;
+    color: #2980b9;
+}
+
+.result-card {
+    text-align: center;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.result-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2ecc71;
+    margin-bottom: 5px;
+}
+
+.result-value:contains("-") {
+    color: #2ecc71;
+}
+
+.result-value:contains("+") {
+    color: #3498db;
+}
+
+.result-label {
+    font-size: 11px;
+    color: #7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // View toggle for map
+    document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const view = this.getAttribute('data-view');
+            
+            // Update active button
+            document.querySelectorAll('[data-view]').forEach(b => {
+                b.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+            // Update map view
+            updateMapView(view);
+        });
+    });
+    
+    // Priority slider
+    const prioritySlider = document.getElementById('prioritySlider');
+    const priorityValue = document.getElementById('priorityValue');
+    
+    if (prioritySlider) {
+        prioritySlider.addEventListener('input', function() {
+            const value = parseInt(this.value);
+            if (value < 33) {
+                priorityValue.textContent = 'Cost Savings';
+            } else if (value < 66) {
+                priorityValue.textContent = 'Balanced';
+            } else {
+                priorityValue.textContent = 'Time Savings';
+            }
+        });
+    }
+    
+    // Refresh button
+    document.getElementById('refreshDistribution').addEventListener('click', function() {
+        refreshDistributionData();
+    });
+    
+    // Export button
+    document.getElementById('exportRoutes').addEventListener('click', function() {
+        exportRouteData();
+    });
+});
+
+function updateMapView(view) {
+    const map = document.querySelector('.distribution-map');
+    const vehicles = document.querySelectorAll('.map-node.vehicle');
+    const routes = document.querySelectorAll('.map-route');
+    
+    if (view === 'routes') {
+        // Show all routes
+        routes.forEach(route => route.style.display = 'block');
+        vehicles.forEach(vehicle => vehicle.style.display = 'block');
+    } else if (view === 'vehicles') {
+        // Highlight vehicles
+        routes.forEach(route => route.style.display = 'none');
+        vehicles.forEach(vehicle => vehicle.style.display = 'block');
+    } else if (view === 'delays') {
+        // Show only delayed vehicles
+        routes.forEach(route => {
+            if (route.classList.contains('delayed-route')) {
+                route.style.display = 'block';
+            } else {
+                route.style.display = 'none';
+            }
+        });
+        
+        vehicles.forEach(vehicle => {
+            if (vehicle.classList.contains('delayed')) {
+                vehicle.style.display = 'block';
+            } else {
+                vehicle.style.display = 'none';
+            }
+        });
+    }
+}
+
+function refreshDistributionData() {
+    showLoading('Refreshing distribution data...');
+    
+    // Simulate API call
+    setTimeout(() => {
+        hideLoading();
+        // Simulate map update or status change
+        document.querySelectorAll('tbody .badge').forEach(badge => {
+            if(Math.random() > 0.7) {
+                 if (badge.classList.contains('bg-success')) {
+                    badge.className = 'badge bg-warning';
+                    badge.innerText = 'Delayed';
+                 } else {
+                    badge.className = 'badge bg-success';
+                    badge.innerText = 'On Time'; 
+                 }
+            }
+        });
+        showToast('Distribution data refreshed', 'success');
+        
+        // Update metrics
+        updateDistributionMetrics();
+    }, 1000);
+}
+
+function updateDistributionMetrics() {
+    // In production, update metrics from API response
+    console.log('Updating distribution metrics...');
+}
+
+function exportRouteData() {
+    showLoading('Exporting route data...');
+    
+    // Simulate export
+    setTimeout(() => {
+        try {
+            const rows = Array.from(document.querySelectorAll('table tbody tr'));
+            const data = rows.map(row => {
+                return {
+                    Vehicle: row.querySelector('strong')?.innerText.trim(),
+                    Route: row.cells[1]?.innerText.trim(),
+                    Departure: row.cells[2]?.innerText.trim(),
+                    ETA: row.cells[3]?.innerText.trim(),
+                    Status: row.cells[4]?.innerText.trim(),
+                    Driver: row.cells[6]?.innerText.trim()
+                };
+            });
+            
+            const headers = ["Vehicle", "Route", "Departure", "ETA", "Status", "Driver"];
+            const csvContent = [
+                headers.join(','),
+                ...data.map(row => headers.map(h => `"${(row[h]||'').replace(/"/g, '""')}"`).join(','))
+            ].join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `distribution_routes.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast('Route data exported successfully', 'success');
+        } catch(e) {
+            console.error(e);
+            showToast('Export failed', 'error');
+        } finally {
+            hideLoading();
+        }
+    }, 1500);
+}
+
+function runOptimization() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('optimizeRoutesModal'));
+    showLoading('Running AI route optimization...');
+    
+    // Simulate optimization
+    setTimeout(() => {
+        hideLoading();
+        modal.hide();
+        showToast('Route optimization completed!', 'success');
+        showOptimizationResults();
+    }, 2000);
+}
+
+function showOptimizationResults() {
+    // Show optimization results in a modal
+    const resultsHtml = `
+        <div class="modal fade" id="optimizationResultsModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Optimization Results</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Optimization saved <strong>₹8,500</strong> and reduced delivery time by <strong>45 minutes</strong>
+                        </div>
+                        
+                        <h6>Optimized Routes:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Vehicle</th>
+                                        <th>Old Route</th>
+                                        <th>New Route</th>
+                                        <th>Time Saved</th>
+                                        <th>Fuel Saved</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Truck #102</td>
+                                        <td>Warehouse → Store B → Store D</td>
+                                        <td>Warehouse → Store D → Store B</td>
+                                        <td class="text-success">-45m</td>
+                                        <td class="text-success">-12%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Van #201</td>
+                                        <td>Warehouse → Store E → Store F</td>
+                                        <td>Warehouse → Store F → Store E</td>
+                                        <td class="text-success">-20m</td>
+                                        <td class="text-success">-8%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button class="btn btn-primary" onclick="applyOptimizedRoutes()">
+                                <i class="fas fa-check me-2"></i>Apply Optimized Routes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Clean up existing modal if present
+    const existingModal = document.getElementById('optimizationResultsModal');
+    if (existingModal) {
+        const instance = bootstrap.Modal.getInstance(existingModal);
+        if (instance) {
+            instance.dispose();
+        }
+        existingModal.remove();
+    }
+    
+    document.body.insertAdjacentHTML('beforeend', resultsHtml);
+    new bootstrap.Modal(document.getElementById('optimizationResultsModal')).show();
+}
+
+function applyOptimizedRoutes() {
+    showLoading('Applying optimized routes...');
+    
+    setTimeout(() => {
+        hideLoading();
+        
+        // 1. Update Table Rows specifically for the optimized vehicles
+        const rows = document.querySelectorAll('table tbody tr');
+        let updatedCount = 0;
+
+        rows.forEach(row => {
+            const vehicleNameEl = row.querySelector('strong');
+            if(!vehicleNameEl) return;
+            
+            const vehicleName = vehicleNameEl.innerText.trim();
+            
+            // Optimization 1: Truck #102 (Fix Delay)
+            if(vehicleName === 'Truck #102') {
+                // Update Route path
+                row.cells[1].innerText = 'Warehouse → Store D → Store B'; 
+                
+                // Update Status from Delayed to Optimized
+                const badge = row.querySelector('.badge');
+                if(badge) {
+                    badge.className = 'badge bg-success';
+                    badge.innerText = 'Optimized (On Time)';
+                }
+                
+                // Update ETA (Recovering 45 mins: 12:30 PM -> 11:45 AM)
+                row.cells[3].innerText = '11:45 AM';
+                updatedCount++;
+            }
+            
+            // Optimization 2: Van #201 (Efficiency)
+            if(vehicleName === 'Van #201') {
+                // Return trip optimization
+                row.cells[1].innerText = 'Warehouse → Store F → Store E';
+                
+                const badge = row.querySelector('.badge');
+                if(badge) {
+                    badge.className = 'badge bg-info'; // Info for efficiency
+                    badge.innerText = 'Route Optimized';
+                }
+                
+                // Update ETA (Saving 20 mins: 01:30 PM -> 01:10 PM)
+                row.cells[3].innerText = '01:10 PM';
+                updatedCount++;
+            }
+        });
+
+        // 2. Update Dashboard Metrics to reflect savings
+        // Fuel Efficiency: 8.2 -> 8.9 km/L
+        const fuelIcons = document.querySelectorAll('.fa-gas-pump');
+        fuelIcons.forEach(icon => {
+            // Find the h4 sibling in the card structure
+            const valueContainer = icon.closest('.d-flex')?.querySelector('.h4');
+            if(valueContainer && valueContainer.innerText.includes('km/L')) {
+                valueContainer.innerText = '8.9 km/L';
+            }
+        });
+        
+        // Transit Time: 2.4 -> 2.3 days
+        const clockIcons = document.querySelectorAll('.fa-clock');
+        clockIcons.forEach(icon => {
+            const valueContainer = icon.closest('.d-flex')?.querySelector('.h4');
+            if(valueContainer && valueContainer.innerText.includes('days')) {
+                valueContainer.innerText = '2.3 days';
+            }
+        });
+
+        showToast(`Applied optimizations to ${updatedCount} active routes!`, 'success');
+        
+        const modal = bootstrap.Modal.getInstance(document.getElementById('optimizationResultsModal'));
+        modal.hide();
+        
+        // Note: Removed random refreshDistributionData() call to preserve changes
+        
+    }, 1500);
+}
+
+// Quick action functions
+function applyRouteOptimization() {
+    showLoading('Applying route optimization...');
+    setTimeout(() => {
+        hideLoading();
+        showToast('Route optimization applied', 'success');
+    }, 1000);
+}
+
+function showFuelAnalysis() {
+    showToast('Opening fuel efficiency analysis...', 'info');
+}
+
+function showConsolidation() {
+    showToast('Showing load consolidation plan...', 'info');
+}
+
+function adjustSchedule() {
+    showLoading('Adjusting delivery schedule...');
+    setTimeout(() => {
+        hideLoading();
+        showToast('Schedule adjusted successfully', 'success');
+    }, 1500);
+}
+
+function dispatchNewVehicle() {
+    showToast('Opening new vehicle dispatch form...', 'info');
+}
+
+function runRouteOptimization() {
+    const modal = new bootstrap.Modal(document.getElementById('optimizeRoutesModal'));
+    modal.show();
+}
+
+function checkVehicleMaintenance() {
+    showLoading('Checking vehicle maintenance...');
+    setTimeout(() => {
+        hideLoading();
+        showToast('Maintenance check completed', 'success');
+    }, 2000);
+}
+
+function generateDeliveryReport() {
+    showLoading('Generating delivery report...');
+    
+    setTimeout(() => {
+        try {
+            if (typeof window.jspdf === 'undefined') {
+                throw new Error("PDF library not loaded");
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(22);
+            doc.text("Distribution & Logistics Report", 20, 20);
+            
+            doc.setFontSize(12);
+            doc.text(`Generated: ${new Date().toLocaleString()}`, 20, 30);
+            doc.line(20, 35, 190, 35);
+            
+            // Stats from top cards
+            const stats = [];
+            document.querySelectorAll('.card-body h2').forEach(el => {
+                stats.push(el.innerText);
+            });
+            // Labels
+            const labels = ["Active Fleet", "On-Time Delivery", "Avg Transit Time", "Fuel Efficiency"];
+            
+            doc.setFontSize(14);
+            doc.text("Key Metrics", 20, 45);
+            
+            let y = 55;
+            labels.forEach((label, i) => {
+                doc.setFontSize(11);
+                doc.text(`${label}: ${stats[i] || 'N/A'}`, 25, y);
+                y += 7;
+            });
+            
+            y += 10;
+            doc.setFontSize(14);
+            doc.text("Active Deliveries", 20, y);
+            y += 10;
+            
+            const rows = document.querySelectorAll('table tbody tr');
+            rows.forEach((row, index) => {
+                const vehicle = row.querySelector('strong')?.innerText || `Vehicle ${index+1}`;
+                const route = row.cells[1]?.innerText || "";
+                const status = row.querySelector('.badge')?.innerText || "";
+                
+                doc.setFontSize(10);
+                doc.text(`- ${vehicle}: ${status} (${route})`, 25, y);
+                y += 7;
+            });
+            
+            doc.save('distribution_report.pdf');
+            showToast('Delivery report downloaded', 'success');
+        } catch (error) {
+            console.error(error);
+            showToast('Error generating report', 'error');
+        } finally {
+            hideLoading();
+        }
+    }, 1000);
+}
+
+function contactDriver(btn) {
+    const row = btn.closest('tr');
+    const driver = row.cells[6].innerText.trim();
+    const vehicle = row.querySelector('strong').innerText.trim();
+    
+    const phones = ["+91 98765 43210", "+91 98765 43211", "+91 98765 43212"];
+    const randomPhone = phones[Math.floor(Math.random() * phones.length)];
+    
+    alert(`Calling Driver: ${driver}\nVehicle: ${vehicle}\nPhone: ${randomPhone}`);
+}
+
+function trackVehicle(btn) {
+    const row = btn.closest('tr');
+    const vehicle = row.querySelector('strong').innerText.trim();
+    const route = row.cells[1].innerText.trim();
+    
+    // Highlight route on map (simulated)
+    showToast(`Tracking ${vehicle} on route: ${route}`, "info");
+    
+    // Scroll to map
+    document.querySelector('.card-header h6 .fa-map-marked-alt')?.closest('.card').scrollIntoView({behavior: 'smooth'});
+}
+
+// AI Recommendation Handlers
+
+// Helper to cleanup modals
+function cleanupModal(id) {
+    const el = document.getElementById(id);
+    if(el) {
+        const instance = bootstrap.Modal.getInstance(el);
+        if(instance) instance.dispose();
+        el.remove();
+    }
+}
+
+function applyRouteOptimization() {
+    showToast("Calculating optimal route for Truck #102...", "info");
+    setTimeout(() => {
+        showToast("Route updated! Estimated saving: 45 mins. Driver notified.", "success");
+        // Update UI locally
+        const statusBadge = document.querySelector('tr:nth-child(2) .badge');
+        if(statusBadge) {
+             statusBadge.className = 'badge bg-info';
+             statusBadge.innerText = 'Rerouted';
+        }
+    }, 1500);
+}
+
+function showFuelAnalysis() {
+    showToast("Generating fuel consumption report...", "info");
+    setTimeout(() => {
+        const modalHtml = `
+            <div class="modal fade" id="fuelModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Fuel Analysis: Truck #101</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="alert alert-warning">
+                                <strong>Inefficiency Detected:</strong> Excessive idling (42 mins/day).
+                            </div>
+                            <p>Current Efficiency: <strong>6.8 km/L</strong> (Target: 8.0 km/L)</p>
+                            <hr>
+                            <h6>Recommendations:</h6>
+                            <ul>
+                                <li>Schedule maintenance check (Filters/Tires)</li>
+                                <li>Driver training refresher</li>
+                            </ul>
+                            <button class="btn btn-primary w-100" onclick="scheduleMaintenance('Truck #101')">Schedule Maintenance</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        cleanupModal('fuelModal');
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        new bootstrap.Modal(document.getElementById('fuelModal')).show();
+    }, 1000);
+}
+
+function showConsolidation() {
+    showToast("Analyzing shipment dimensions...", "info");
+    setTimeout(() => {
+         const modalHtml = `
+            <div class="modal fade" id="consolidationModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Load Consolidation Plan</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h6>Current</h6>
+                                            <p>Van #201 (40% Full) <br> Truck #103 (65% Full)</p>
+                                            <p class="text-danger">Total Cost: ₹22,000</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-arrow-right fa-2x text-muted"></i>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="card border-success">
+                                        <div class="card-body">
+                                            <h6>Optimized</h6>
+                                            <p>Truck #103 (95% Full)</p>
+                                            <p class="text-success">Total Cost: ₹13,500</p>
+                                            <small class="text-muted">Van #201 Free for local runs</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button class="btn btn-success" onclick="executeConsolidation()">Execute Merge</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        cleanupModal('consolidationModal');
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        new bootstrap.Modal(document.getElementById('consolidationModal')).show();
+    }, 1000);
+}
+
+function adjustSchedule() {
+    const modalHtml = `
+        <div class="modal fade" id="scheduleModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Schedule Adjustment Proposal</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-traffic-light me-2"></i> Heavy traffic detected on Ring Road.
+                        </div>
+                        <p><strong>Proposal:</strong> Shift morning deliveries by +30 mins.</p>
+                        <p><strong>Impact:</strong></p>
+                        <ul>
+                            <li>3 Drivers notified</li>
+                            <li>Expected arrival: On-time (adjusted)</li>
+                            <li>Fuel saving: ~5L due to idling reduction</li>
+                        </ul>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Current</button>
+                        <button type="button" class="btn btn-primary" onclick="confirmScheduleShift()">Apply New Schedule</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    cleanupModal('scheduleModal');
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    new bootstrap.Modal(document.getElementById('scheduleModal')).show();
+}
+
+function confirmScheduleShift() {
+    cleanupModal('scheduleModal');
+    showToast("Schedule updated. Notifications sent to 3 drivers.", "success");
+}
+
+function rerouteTruck(btn) {
+    const row = btn.closest('tr');
+    const vehicle = row.querySelector('strong').innerText;
+    showToast(`Recalculating route for ${vehicle} due to delay...`, "warning");
+    setTimeout(() => {
+        showToast("New route pushed to driver app.", "success");
+    }, 1500);
+}
+
+function scheduleMaintenance(vehicle) {
+    const m = bootstrap.Modal.getInstance(document.getElementById('fuelModal'));
+    if(m) m.hide();
+    showToast(`Maintenance ticket created for ${vehicle}`, "success");
+}
+
+function executeConsolidation() {
+    const m = bootstrap.Modal.getInstance(document.getElementById('consolidationModal'));
+    if(m) m.hide();
+    showToast("Consolidation order created. Warehouse team notified.", "success");
+}
+</script>
+{% endblock %}

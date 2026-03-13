@@ -1,0 +1,141 @@
+{% extends "layout.html" %}
+
+{% block title %}Customer Management - AI Supply Chain{% endblock %}
+
+{% block page_title %}Customer Insights{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Customers Table -->
+    <div class="col-xl-8 col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Customer List</h6>
+                <div class="dropdown no-arrow">
+                    <button class="btn btn-sm btn-primary shadow-sm" onclick="exportCustomers()"><i class="fas fa-download fa-sm text-white-50"></i> Export</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Segment</th>
+                                <th>LTV (Rs.)</th>
+                                <th>Orders</th>
+                                <th>Satisfaction</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for customer in customers %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar bg-light text-primary rounded-circle me-2 p-2" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+                                            {{ customer.name[0] }}
+                                        </div>
+                                        <div>
+                                            <div class="font-weight-bold">{{ customer.name }}</div>
+                                            <div class="small text-muted">{{ customer.email }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ customer.segment }}</td>
+                                <td>{{ customer.ltv }}</td>
+                                <td>{{ customer.total_orders }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="mr-2">{{ customer.satisfaction }}%</span>
+                                        <div class="progress progress-sm w-100 ml-2">
+                                            <div class="progress-bar {% if customer.satisfaction >= 90 %}bg-success{% elif customer.satisfaction >= 70 %}bg-info{% else %}bg-warning{% endif %}" role="progressbar" style="width: {{ customer.satisfaction }}%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Segments Chart -->
+    <div class="col-xl-4 col-lg-5">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Customer Segments</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-pie pt-4 pb-2">
+                    <canvas id="customerSegmentChart" style="height: 300px;"></canvas>
+                </div>
+                <div class="mt-4 text-center small">
+                    <span class="mr-2">
+                        <i class="fas fa-circle text-primary"></i> Corporate
+                    </span>
+                    <span class="mr-2">
+                        <i class="fas fa-circle text-success"></i> Retail
+                    </span>
+                    <span class="mr-2">
+                        <i class="fas fa-circle text-info"></i> Wholesale
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function exportCustomers() {
+        const table = document.querySelector('table');
+        const rows = Array.from(table.querySelectorAll('tr'));
+        const csvContent = rows.map(row => {
+            const cells = Array.from(row.querySelectorAll('th, td'));
+            return cells.map(cell => {
+                // Get text content, clean up newlines/extra spaces
+                let text = cell.innerText.replace(/(\r\n|\n|\r)/gm, " ").trim();
+                // Handle the progress bar percentage specifically if needed, or just relying on innerText is usually fine for "90%"
+                return `"${text.replace(/"/g, '""')}"`;
+            }).join(',');
+        }).join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        if (link.download !== undefined) {
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `customer_list_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    }
+
+    const segmentData = {{ segments | tojson }};
+    
+    const ctx = document.getElementById('customerSegmentChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'polarArea', // Using polarArea for variety
+        data: {
+            labels: segmentData.labels,
+            datasets: [{
+                data: segmentData.values,
+                backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc'],
+                hoverBackgroundColor: ['#2e59d9', '#17a673', '#2c9faf'],
+                hoverBorderColor: "rgba(234, 236, 244, 1)",
+            }],
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        },
+    });
+</script>
+{% endblock %}

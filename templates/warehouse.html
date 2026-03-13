@@ -1,0 +1,372 @@
+{% extends "layout.html" %}
+
+{% block title %}Warehouse Management - AI Supply Chain{% endblock %}
+
+{% block page_title %}Warehouse Overview{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <!-- Warehouse Metrics -->
+    <div class="col-md-3">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">Total Stock Items</h6>
+                        <h2 class="mb-0">{{ metrics.total_items }}</h2>
+                    </div>
+                    <i class="fas fa-boxes fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">Turnover Rate</h6>
+                        <h2 class="mb-0">{{ metrics.turnover_rate }}x</h2>
+                    </div>
+                    <i class="fas fa-sync fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">Picking Accuracy</h6>
+                        <h2 class="mb-0">{{ metrics.accuracy }}%</h2>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">Stockout Risk</h6>
+                        <h2 class="mb-0">{{ metrics.stockout_risk_items }}</h2>
+                    </div>
+                    <i class="fas fa-exclamation-triangle fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <!-- Zone Layout -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Warehouse Zones & Capacity</h6>
+            </div>
+            <div class="card-body">
+                <div class="zone-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    {% for zone in zones %}
+                    <div class="zone-card p-3 border rounded {% if zone.utilization > 90 %}border-danger bg-light-danger{% elif zone.utilization > 75 %}border-warning bg-light-warning{% else %}border-success bg-light-success{% endif %}">
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong>{{ zone.name }} (Zone {{ zone.id }})</strong>
+                            <span class="badge {% if zone.utilization > 90 %}bg-danger{% elif zone.utilization > 75 %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                {{ zone.utilization }}% Full
+                            </span>
+                        </div>
+                        <div class="progress mb-2" style="height: 10px;">
+                            <div class="progress-bar {% if zone.utilization > 90 %}bg-danger{% elif zone.utilization > 75 %}bg-warning{% else %}bg-success{% endif %}" 
+                                 role="progressbar" style="width: {{ zone.utilization }}%"></div>
+                        </div>
+                        <div class="small text-muted d-flex justify-content-between">
+                            <span>Used: {{ zone.used }}/{{ zone.capacity }}</span>
+                            <span><i class="fas fa-thermometer-half"></i> {{ zone.temp }}°C</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Actions</h6>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-primary btn-block w-100 mb-3" onclick="receiveInventory()">
+                    <i class="fas fa-dolly"></i> Receive Inventory
+                </button>
+                <button class="btn btn-info btn-block w-100 mb-3" onclick="stockTake()">
+                    <i class="fas fa-clipboard-check"></i> Stock Take
+                </button>
+                <button class="btn btn-warning btn-block w-100 mb-3" onclick="zoneTransfer()">
+                    <i class="fas fa-random"></i> Zone Transfer
+                </button>
+                <hr>
+                <h6 class="small font-weight-bold">Quick Alerts</h6>
+                <ul class="list-group list-group-flush small" id="quickAlertsList">
+                    <li class="list-group-item text-danger" id="alert-capacity"><i class="fas fa-exclamation-circle"></i> Zone B reaching capacity</li>
+                    <li class="list-group-item text-warning" id="alert-pending"><i class="fas fa-clock"></i> <span id="pending-count">5</span> Pending Put-aways</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function receiveInventory() {
+    const modalHtml = `
+    <div class="modal fade" id="receiveModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Receive Inventory</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Purchase Order #</label>
+                            <input type="text" class="form-control" id="receivePO" placeholder="PO-XXXX">
+                        </div>
+                         <div class="mb-3">
+                            <label class="form-label">Item SKU</label>
+                            <input type="text" class="form-control" id="receiveSKU" placeholder="SKU-XXXX">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Quantity Received</label>
+                            <input type="number" class="form-control" id="receiveQty" value="1">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="submitReceive()">Confirm Receipt</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+    
+    // Cleanup
+    const existingModal = document.getElementById('receiveModal');
+    if (existingModal) {
+        const instance = bootstrap.Modal.getInstance(existingModal);
+        if (instance) instance.dispose();
+        existingModal.remove();
+    }
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = new bootstrap.Modal(document.getElementById('receiveModal'));
+    modal.show();
+}
+
+function submitReceive() {
+    const po = document.getElementById('receivePO').value;
+    const sku = document.getElementById('receiveSKU').value;
+    const qty = parseInt(document.getElementById('receiveQty').value) || 0;
+    
+    if(!po || !sku || qty <= 0) {
+        showToast('Please fill all fields correctly', 'error');
+        return;
+    }
+
+    const modalEl = document.getElementById('receiveModal');
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    modal.hide();
+
+    showLoading('Receiving Inventory...');
+    setTimeout(() => {
+        hideLoading();
+        showToast(`Received ${qty} of ${sku} (PO: ${po})`, 'success');
+        
+        // Update Pending Put-aways Alert
+        const pendingCountEl = document.getElementById('pending-count');
+        if(pendingCountEl) {
+            let current = parseInt(pendingCountEl.innerText);
+            pendingCountEl.innerText = current + 1; // Add another pending task
+            
+            // Highlight the change
+            const alertRow = document.getElementById('alert-pending');
+            alertRow.classList.add('fw-bold');
+            setTimeout(() => alertRow.classList.remove('fw-bold'), 2000);
+        }
+    }, 1000);
+}
+
+function stockTake() {
+   const modalHtml = `
+    <div class="modal fade" id="stockTakeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Stock Take Entry</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                     <div class="mb-3">
+                        <label class="form-label">Select Zone</label>
+                        <select class="form-select" id="stockZone">
+                            {% for zone in zones %}
+                            <option value="{{ zone.id }}">{{ zone.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bin Location</label>
+                        <input type="text" class="form-control" id="stockBin" placeholder="A-01-02">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Counted Quantity</label>
+                        <input type="number" class="form-control" id="stockQty">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info" onclick="submitStockTake()">Submit Count</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+
+    // Cleanup
+    const existingModal = document.getElementById('stockTakeModal');
+    if (existingModal) {
+        const instance = bootstrap.Modal.getInstance(existingModal);
+        if (instance) instance.dispose();
+        existingModal.remove();
+    }
+
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = new bootstrap.Modal(document.getElementById('stockTakeModal'));
+    modal.show();
+}
+
+function submitStockTake() {
+    const zone = document.getElementById('stockZone');
+    const zoneName = zone.options[zone.selectedIndex].text;
+    const bin = document.getElementById('stockBin').value;
+    const qty = document.getElementById('stockQty').value;
+
+    if(!bin || !qty) {
+        showToast('Please enter bin location and quantity', 'error');
+        return;
+    }
+
+    const modalEl = document.getElementById('stockTakeModal');
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    modal.hide();
+
+    showLoading('Updating Inventory Records...');
+    setTimeout(() => {
+        hideLoading();
+        showToast(`Stock take recorded for ${zoneName} at ${bin}. Count: ${qty}`, 'info');
+    }, 1000);
+}
+
+function zoneTransfer() {
+   const modalHtml = `
+    <div class="modal fade" id="transferModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Zone Transfer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label">From Zone</label>
+                            <select class="form-select" id="transferFrom">
+                                {% for zone in zones %}
+                                <option value="{{ zone.id }}">{{ zone.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">To Zone</label>
+                            <select class="form-select" id="transferTo">
+                                {% for zone in zones %}
+                                <option value="{{ zone.id }}">{{ zone.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">Item SKU</label>
+                        <input type="text" class="form-control" id="transferSKU" placeholder="SKU-XXXX">
+                    </div>
+                    <div class="mt-3">
+                         <label class="form-label">Quantity</label>
+                        <input type="number" class="form-control" id="transferQty" value="10">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-warning" onclick="submitTransfer()">Initiate Transfer</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+
+    // Cleanup
+    const existingModal = document.getElementById('transferModal');
+    if (existingModal) {
+        const instance = bootstrap.Modal.getInstance(existingModal);
+        if (instance) instance.dispose();
+        existingModal.remove();
+    }
+
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = new bootstrap.Modal(document.getElementById('transferModal'));
+    modal.show();
+}
+
+function submitTransfer() {
+    const fromSelect = document.getElementById('transferFrom');
+    const toSelect = document.getElementById('transferTo');
+    
+    const fromId = fromSelect.value;
+    const fromName = fromSelect.options[fromSelect.selectedIndex].text;
+    
+    const toId = toSelect.value;
+    const toName = toSelect.options[toSelect.selectedIndex].text;
+    
+    const qty = document.getElementById('transferQty').value;
+
+    if(fromId === toId) {
+        showToast('Source and Destination zones cannot be the same', 'error');
+        return;
+    }
+
+    const modalEl = document.getElementById('transferModal');
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    modal.hide();
+
+    showLoading('Processing Transfer...');
+    setTimeout(() => {
+        hideLoading();
+        showToast(`Transferred ${qty} units from ${fromName} to ${toName}`, 'success');
+        
+        // Dynamic Alert Resolution
+        // If moving OUT of Zone B, potential fix for "Zone B reaching capacity"
+        if(fromName.includes('Zone B')) {
+            const warningAlert = document.getElementById('alert-capacity');
+            if(warningAlert) {
+                // Change style to success and fade out or just update text
+                warningAlert.innerHTML = '<i class="fas fa-check-circle"></i> Zone B capacity stabilized';
+                warningAlert.classList.remove('text-danger');
+                warningAlert.classList.add('text-success');
+            }
+        }
+    }, 1500);
+}
+</script>
+{% endblock %}

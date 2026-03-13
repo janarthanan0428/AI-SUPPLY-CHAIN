@@ -1,0 +1,497 @@
+{% extends "layout.html" %}
+
+{% block title %}Order Management - AI Supply Chain{% endblock %}
+
+{% block page_title %}Order Management{% endblock %}
+
+{% block page_actions %}
+<button class="btn btn-primary" onclick="openNewOrderModal()">
+    <i class="fas fa-plus"></i> New Order
+</button>
+<button class="btn btn-outline-secondary ms-2" onclick="openFilterModal()">
+    <i class="fas fa-filter"></i> Filter
+</button>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Orders</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_orders }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Revenue</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">Rs. {{ stats.total_revenue }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-rupee-sign fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.pending_orders }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clock fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Processing</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.processing_orders }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-cogs fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Orders Table -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Recent Orders</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><a href="#">{{ order.id }}</a></td>
+                        <td>{{ order.customer }}</td>
+                        <td>{{ order.date }}</td>
+                        <td>Rs. {{ order.amount }}</td>
+                        <td>
+                            {% if order.status == 'Delivered' %}
+                                <span class="badge bg-success">Delivered</span>
+                            {% elif order.status == 'Processing' %}
+                                <span class="badge bg-info text-dark">Processing</span>
+                            {% elif order.status == 'Pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ order.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-info" title="View" onclick="viewOrder('{{ order.id }}', '{{ order.customer }}', '{{ order.amount }}')"><i class="fas fa-eye"></i></button>
+                            <button class="btn btn-sm btn-primary" title="Edit" onclick="editOrder('{{ order.id }}', '{{ order.customer }}', '{{ order.amount }}', '{{ order.status }}')"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Helper for modal cleanup
+function cleanupModal(modalId) {
+    // Remove focus from any active element to prevent aria-hidden issues
+    if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+    }
+    
+    const existingModal = document.getElementById(modalId);
+    if (existingModal) {
+        const instance = bootstrap.Modal.getInstance(existingModal);
+        if (instance) instance.dispose();
+        existingModal.remove();
+    }
+}
+
+function openNewOrderModal() {
+    cleanupModal('newOrderModal');
+    
+    const modalHtml = `
+    <div class="modal fade" id="newOrderModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Order</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="newOrderForm">
+                        <div class="mb-3">
+                            <label class="form-label">Customer Name</label>
+                            <input type="text" class="form-control" id="newOrderCustomer" placeholder="Enter customer name">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Order Items</label>
+                            <textarea class="form-control" id="newOrderItems" placeholder="Item details..."></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Date</label>
+                                <input type="date" class="form-control" id="newOrderDate">
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Priority</label>
+                                <select class="form-select" id="newOrderPriority">
+                                    <option>Normal</option>
+                                    <option>High</option>
+                                    <option>Urgent</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitNewOrder()">Create Order</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = new bootstrap.Modal(document.getElementById('newOrderModal'));
+    modal.show();
+}
+
+function submitNewOrder() {
+    const customer = document.getElementById('newOrderCustomer').value;
+    const items = document.getElementById('newOrderItems').value;
+    const date = document.getElementById('newOrderDate').value || new Date().toISOString().split('T')[0];
+    const priority = document.getElementById('newOrderPriority').value;
+
+    if(!customer) {
+        showToast("Please enter a customer name", "error");
+        return;
+    }
+
+    const modalEl = document.getElementById('newOrderModal');
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    modal.hide();
+
+    showLoading('Creating Order...');
+    setTimeout(() => {
+        hideLoading();
+        
+        // DOM Manipulation to add the new row
+        const tableBody = document.querySelector('table tbody');
+        const newId = 'ORD-' + Math.floor(1000 + Math.random() * 9000); // Random ID
+        const randomAmount = (Math.random() * 5000 + 1000).toFixed(2); // Random Amount
+        const status = 'Pending';
+        
+        const newRowHtml = `
+            <tr>
+                <td><a href="#">${newId}</a></td>
+                <td>${customer}</td>
+                <td>${date}</td>
+                <td>Rs. ${randomAmount}</td>
+                <td><span class="badge bg-warning text-dark">${status}</span></td>
+                <td>
+                    <button class="btn btn-sm btn-info" title="View" onclick="viewOrder('${newId}', '${customer}', '${randomAmount}')"><i class="fas fa-eye"></i></button>
+                    <button class="btn btn-sm btn-primary" title="Edit" onclick="editOrder('${newId}', '${customer}', '${randomAmount}', '${status}')"><i class="fas fa-edit"></i></button>
+                </td>
+            </tr>
+        `;
+        
+        tableBody.insertAdjacentHTML('afterbegin', newRowHtml);
+        
+        showToast(`Order ${newId} created for ${customer}!`, 'success');
+        
+        // Update stats card (optional quick hack)
+        const pendingCard = document.querySelector('.text-warning.text-uppercase').parentNode.nextElementSibling;
+        if(pendingCard) {
+             let count = parseInt(pendingCard.innerText) || 0;
+             pendingCard.innerText = count + 1;
+        }
+
+    }, 1000);
+}
+
+function openFilterModal() {
+    cleanupModal('filterModal');
+    
+    const modalHtml = `
+    <div class="modal fade" id="filterModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Filter Orders</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="filterForm">
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="filterStatus">
+                                <option value="all">All Statuses</option>
+                                <option value="pending">Pending</option>
+                                <option value="processing">Processing</option>
+                                <option value="delivered">Delivered</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date Range</label>
+                            <div class="input-group">
+                                <input type="date" class="form-control" id="filterDateStart">
+                                <span class="input-group-text">to</span>
+                                <input type="date" class="form-control" id="filterDateEnd">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Min Amount</label>
+                            <input type="number" class="form-control" id="filterMinAmount" placeholder="0.00">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('filterForm').reset()">Reset</button>
+                    <button type="button" class="btn btn-primary" onclick="submitFilters()">Apply Filters</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = new bootstrap.Modal(document.getElementById('filterModal'));
+    modal.show();
+}
+
+function submitFilters() {
+    const statusFilter = document.getElementById('filterStatus').value.toLowerCase();
+    const dateFilterStart = document.getElementById('filterDateStart').value;
+    const dateFilterEnd = document.getElementById('filterDateEnd').value;
+    const minAmount = parseFloat(document.getElementById('filterMinAmount').value) || 0;
+
+    const modalEl = document.getElementById('filterModal');
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    modal.hide();
+    
+    showLoading('Applying filters...');
+    
+    setTimeout(() => {
+        const rows = document.querySelectorAll('table tbody tr');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            let show = true;
+            
+            // Get data from cells
+            // Index 1: Customer (skip)
+            // Index 2: Date
+            // Index 3: Amount (Remove 'Rs. ' and ',')
+            // Index 4: Status
+            
+            const rowDate = row.cells[2].innerText.trim();
+            const rowAmountStr = row.cells[3].innerText.replace('Rs.', '').replace(/,/g, '').trim();
+            const rowAmount = parseFloat(rowAmountStr);
+            const rowStatus = row.cells[4].innerText.trim().toLowerCase();
+            
+            // Status Check
+            if (statusFilter !== 'all' && rowStatus !== statusFilter) {
+                show = false;
+            }
+            
+            // Amount Check
+            if (rowAmount < minAmount) {
+                show = false;
+            }
+            
+            // Date Check (Simple string comparison for format YYYY-MM-DD)
+            if (dateFilterStart && rowDate < dateFilterStart) {
+                show = false;
+            }
+            if (dateFilterEnd && rowDate > dateFilterEnd) {
+                show = false;
+            }
+
+            row.style.display = show ? '' : 'none';
+            if(show) visibleCount++;
+        });
+
+        hideLoading();
+        showToast(`Filter applied. Showing ${visibleCount} orders.`, 'info');
+    }, 800);
+}
+
+function viewOrder(id, customer, amount) {
+    cleanupModal('orderModal');
+
+    const modalHtml = `
+        <div class="modal fade" id="orderModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Order Details: ${id}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p><strong>Customer:</strong> ${customer}</p>
+                        <p><strong>Amount:</strong> Rs. ${amount}</p>
+                        <p><strong>Status:</strong> Processing</p>
+                        <hr>
+                        <h6>Items</h6>
+                        <ul>
+                            <li>Product A (Qty: 2)</li>
+                            <li>Product B (Qty: 5)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = new bootstrap.Modal(document.getElementById('orderModal'));
+    modal.show();
+}
+
+function editOrder(id, customer, amount, status) {
+    cleanupModal('editOrderModal');
+    
+    // Convert 'None' or empty to empty string just in case
+    customer = customer || '';
+    amount = amount || '';
+    
+    const modalHtml = `
+    <div class="modal fade" id="editOrderModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Order: ${id}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Customer</label>
+                            <input type="text" class="form-control" id="editOrderCustomer" value="${customer}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Amount</label>
+                            <input type="text" class="form-control" id="editOrderAmount" value="${amount}">
+                        </div>
+                         <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="editOrderStatus">
+                                <option ${status === 'Pending' ? 'selected' : ''}>Pending</option>
+                                <option ${status === 'Processing' ? 'selected' : ''}>Processing</option>
+                                <option ${status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitEditOrder('${id}')">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = new bootstrap.Modal(document.getElementById('editOrderModal'));
+    modal.show();
+}
+
+function submitEditOrder(id) {
+    const newCustomer = document.getElementById('editOrderCustomer').value;
+    const newAmount = document.getElementById('editOrderAmount').value;
+    const newStatus = document.getElementById('editOrderStatus').value;
+    
+    const modalEl = document.getElementById('editOrderModal');
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    modal.hide();
+    
+    showLoading(`Updating Order ${id}...`);
+    
+    setTimeout(() => {
+        hideLoading();
+        
+        // Find the table row for this order
+        const links = document.querySelectorAll('table tbody tr td:first-child a');
+        let targetRow = null;
+        
+        links.forEach(link => {
+            if (link.innerText.trim() === id) {
+                targetRow = link.closest('tr');
+            }
+        });
+        
+        if (targetRow) {
+            // Update cells
+            targetRow.cells[1].innerText = newCustomer; // Customer
+            targetRow.cells[3].innerText = newAmount.startsWith('Rs.') ? newAmount : 'Rs. ' + newAmount; // Amount
+            
+            // Update Status Badge
+            const badge = targetRow.cells[4].querySelector('.badge');
+            badge.innerText = newStatus;
+            
+            // Update Badge Color based on status
+            badge.className = 'badge text-dark'; // reset
+            if (newStatus === 'Pending') badge.classList.add('bg-warning');
+            else if (newStatus === 'Processing') badge.classList.add('bg-info');
+            else if (newStatus === 'Delivered') badge.classList.add('bg-success');
+            else badge.classList.add('bg-secondary');
+
+            // Update the edit button onclick attribute handling to reflect new values for next edit
+            // Note: In a real app complexity grows here. We'll rely on the visual update for now.
+            // But let's try to update the onclick args just in case user edits again immediately
+            const editBtn = targetRow.querySelector('.btn-primary');
+            if(editBtn) {
+                 // Clean amount string for args
+                 const valAmount = newAmount.replace('Rs. ', '');
+                 editBtn.setAttribute('onclick', `editOrder('${id}', '${newCustomer}', '${valAmount}', '${newStatus}')`);
+            }
+            
+            showToast(`Order ${id} updated successfully!`, 'success');
+        } else {
+            showToast(`Could not find order ${id} in table`, 'error');
+        }
+
+    }, 1000);
+}
+</script>
+{% endblock %}

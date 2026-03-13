@@ -1,0 +1,132 @@
+{% extends "layout.html" %}
+
+{% block title %}Cost Analysis - AI Supply Chain{% endblock %}
+
+{% block page_title %}Financial Overview{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Cost Breakdown Chart -->
+    <div class="col-xl-6 col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Cost Breakdown (Current Month)</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="costBreakdownChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Trend Chart -->
+    <div class="col-xl-6 col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">6-Month Expenditure Trend</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="costTrendChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- AI Savings Opportunities -->
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-success"><i class="fas fa-robot"></i> AI Identified Savings</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Category</th>
+                                <th>Opportunity Description</th>
+                                <th>Potential Saving</th>
+                                <th>Difficulty</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for opp in opportunities %}
+                            <tr>
+                                <td><span class="badge bg-secondary">{{ opp.area }}</span></td>
+                                <td>{{ opp.description }}</td>
+                                <td class="text-success font-weight-bold">Rs. {{ opp.potential_saving }}</td>
+                                <td>
+                                    {% if opp.difficulty == 'Low' %}
+                                        <span class="text-success"><i class="fas fa-signal"></i> Low</span>
+                                    {% elif opp.difficulty == 'Medium' %}
+                                        <span class="text-warning"><i class="fas fa-signal"></i> Medium</span>
+                                    {% else %}
+                                        <span class="text-danger"><i class="fas fa-signal"></i> High</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-success">View Details</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Data passed from Flask
+    const breakdownData = {{ breakdown | tojson }};
+    const trendData = {{ trends | tojson }};
+
+    // Breakdown Chart
+    const ctxPie = document.getElementById('costBreakdownChart').getContext('2d');
+    new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: breakdownData.labels,
+            datasets: [{
+                data: breakdownData.values,
+                backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'],
+                hoverBackgroundColor: ['#2e59d9', '#17a673', '#2c9faf', '#dda20a', '#be2617'],
+                hoverBorderColor: "rgba(234, 236, 244, 1)",
+            }],
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right' }
+            }
+        },
+    });
+
+    // Trend Chart
+    const ctxBar = document.getElementById('costTrendChart').getContext('2d');
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: trendData.labels,
+            datasets: [{
+                label: "Monthly Expenditure",
+                backgroundColor: "#4e73df",
+                hoverBackgroundColor: "#2e59d9",
+                borderColor: "#4e73df",
+                data: trendData.values,
+            }],
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: {
+                x: { grid: { display: false } },
+                y: { grid: { color: "rgb(234, 236, 244)", borderDash: [2] } },
+            },
+        },
+    });
+</script>
+{% endblock %}

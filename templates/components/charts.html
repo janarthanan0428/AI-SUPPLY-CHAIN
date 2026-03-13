@@ -1,0 +1,506 @@
+<!-- Reusable Chart Components -->
+
+<!-- Metric Card with Chart -->
+<div class="metric-card" id="metric-card-{{ chart_id }}">
+    <div class="metric-header">
+        <h6>{{ title }}</h6>
+        <div class="metric-actions">
+            <button class="btn btn-sm btn-outline-secondary" onclick="exportChart('{{ chart_id }}')">
+                <i class="fas fa-download"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="refreshChart('{{ chart_id }}')">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+        </div>
+    </div>
+    <div class="metric-body">
+        <div class="chart-container">
+            <canvas id="{{ chart_id }}"></canvas>
+        </div>
+    </div>
+    <div class="metric-footer">
+        <div class="metric-stats">
+            <div class="stat">
+                <span class="stat-label">Current:</span>
+                <span class="stat-value">{{ current_value }}</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Target:</span>
+                <span class="stat-value">{{ target_value }}</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Change:</span>
+                <span class="stat-value {{ 'text-success' if change >= 0 else 'text-danger' }}">
+                    {{ '+' if change >= 0 else '' }}{{ change }}%
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.metric-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    padding: 20px;
+    height: 100%;
+    transition: transform 0.3s;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.metric-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.metric-header h6 {
+    margin: 0;
+    color: var(--dark-color);
+    font-weight: 600;
+}
+
+.metric-actions .btn {
+    padding: 2px 8px;
+    margin-left: 5px;
+}
+
+.chart-container {
+    position: relative;
+    height: 200px;
+    width: 100%;
+}
+
+.metric-footer {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+.metric-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat-label {
+    display: block;
+    color: #7f8c8d;
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+}
+
+.stat-value {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+</style>
+
+<!-- Time Series Chart Component -->
+<div class="timeseries-card" id="timeseries-{{ chart_id }}">
+    <div class="timeseries-header">
+        <h5>{{ title }}</h5>
+        <div class="timeseries-controls">
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-outline-secondary active" data-range="7">7D</button>
+                <button type="button" class="btn btn-outline-secondary" data-range="30">30D</button>
+                <button type="button" class="btn btn-outline-secondary" data-range="90">90D</button>
+                <button type="button" class="btn btn-outline-secondary" data-range="365">1Y</button>
+            </div>
+            <div class="form-check form-switch ms-3">
+                <input class="form-check-input" type="checkbox" id="forecastToggle">
+                <label class="form-check-label" for="forecastToggle">Show Forecast</label>
+            </div>
+        </div>
+    </div>
+    <div class="timeseries-body">
+        <div class="chart-container-large">
+            <canvas id="{{ chart_id }}"></canvas>
+        </div>
+    </div>
+    <div class="timeseries-footer">
+        <div class="timeseries-legend">
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #3498db;"></span>
+                <span class="legend-label">Actual</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #2ecc71;"></span>
+                <span class="legend-label">Forecast</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #e74c3c;"></span>
+                <span class="legend-label">Target</span>
+            </div>
+        </div>
+        <div class="timeseries-stats">
+            <div class="stat">
+                <div class="stat-value">₹{{ total_value }}</div>
+                <div class="stat-label">Total Value</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">{{ avg_value }}</div>
+                <div class="stat-label">Average</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">{{ growth }}%</div>
+                <div class="stat-label">Growth</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeseries-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.timeseries-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.timeseries-header h5 {
+    margin: 0;
+    color: var(--dark-color);
+    font-weight: 600;
+}
+
+.timeseries-controls {
+    display: flex;
+    align-items: center;
+}
+
+.chart-container-large {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+.timeseries-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.timeseries-legend {
+    display: flex;
+    gap: 20px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+.legend-label {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.timeseries-stats {
+    display: flex;
+    gap: 30px;
+}
+
+.timeseries-stats .stat {
+    text-align: center;
+}
+
+.timeseries-stats .stat-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark-color);
+}
+
+.timeseries-stats .stat-label {
+    font-size: 0.8rem;
+    color: #7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+@media (max-width: 768px) {
+    .timeseries-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .timeseries-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .timeseries-stats {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+</style>
+
+<!-- Pie/Doughnut Chart Component -->
+<div class="pie-card" id="pie-{{ chart_id }}">
+    <div class="pie-header">
+        <h5>{{ title }}</h5>
+        <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="fas fa-filter"></i>
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#" onclick="changeChartType('{{ chart_id }}', 'pie')">Pie Chart</a></li>
+                <li><a class="dropdown-item" href="#" onclick="changeChartType('{{ chart_id }}', 'doughnut')">Doughnut Chart</a></li>
+                <li><a class="dropdown-item" href="#" onclick="changeChartType('{{ chart_id }}', 'bar')">Bar Chart</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="pie-body">
+        <div class="chart-container-pie">
+            <canvas id="{{ chart_id }}"></canvas>
+        </div>
+        <div class="pie-legend">
+            {% for item in legend_items %}
+            <div class="legend-item" data-index="{{ loop.index0 }}">
+                <span class="legend-color" style="background-color: {{ item.color }};"></span>
+                <span class="legend-label">{{ item.label }}</span>
+                <span class="legend-value">{{ item.value }} ({{ item.percentage }}%)</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="pie-footer">
+        <div class="insight">
+            <i class="fas fa-lightbulb text-warning"></i>
+            <span>{{ insight_text }}</span>
+        </div>
+    </div>
+</div>
+
+<style>
+.pie-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    padding: 20px;
+    height: 100%;
+}
+
+.pie-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.pie-header h5 {
+    margin: 0;
+    color: var(--dark-color);
+    font-weight: 600;
+}
+
+.chart-container-pie {
+    position: relative;
+    height: 200px;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.pie-legend {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.pie-legend .legend-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f8f9fa;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.pie-legend .legend-item:hover {
+    background-color: #f8f9fa;
+}
+
+.pie-legend .legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    margin-right: 10px;
+}
+
+.pie-legend .legend-label {
+    flex: 1;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.pie-legend .legend-value {
+    font-weight: 600;
+    color: var(--dark-color);
+    font-size: 0.9rem;
+}
+
+.pie-footer {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+.insight {
+    display: flex;
+    align-items: start;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.insight i {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+</style>
+
+<script>
+// Chart utility functions
+function initializeChart(chartId, config) {
+    const ctx = document.getElementById(chartId).getContext('2d');
+    return new Chart(ctx, config);
+}
+
+function updateChart(chartId, newData) {
+    const chart = Chart.getChart(chartId);
+    if (chart) {
+        chart.data = newData;
+        chart.update();
+    }
+}
+
+function exportChart(chartId) {
+    const chart = Chart.getChart(chartId);
+    if (chart) {
+        const link = document.createElement('a');
+        link.download = `chart-${chartId}-${new Date().toISOString().split('T')[0]}.png`;
+        link.href = chart.toBase64Image();
+        link.click();
+        showToast('Chart exported successfully', 'success');
+    }
+}
+
+function refreshChart(chartId) {
+    const chart = Chart.getChart(chartId);
+    if (chart) {
+        chart.update();
+        showToast('Chart refreshed', 'info');
+    }
+}
+
+function changeChartType(chartId, type) {
+    const chart = Chart.getChart(chartId);
+    if (chart) {
+        chart.config.type = type;
+        chart.update();
+        showToast(`Changed to ${type} chart`, 'success');
+    }
+}
+
+// Time range controls
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.timeseries-controls .btn-group button').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const range = this.getAttribute('data-range');
+            
+            // Update active button
+            this.parentElement.querySelectorAll('button').forEach(b => {
+                b.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+            // Update chart data
+            updateTimeRange(this.closest('.timeseries-card').id, range);
+        });
+    });
+    
+    // Forecast toggle
+    document.querySelectorAll('#forecastToggle').forEach(toggle => {
+        toggle.addEventListener('change', function() {
+            const card = this.closest('.timeseries-card');
+            const chartId = card.querySelector('canvas').id;
+            const chart = Chart.getChart(chartId);
+            
+            if (chart) {
+                const showForecast = this.checked;
+                chart.data.datasets.forEach((dataset, index) => {
+                    if (dataset.label.toLowerCase().includes('forecast')) {
+                        dataset.hidden = !showForecast;
+                    }
+                });
+                chart.update();
+            }
+        });
+    });
+    
+    // Pie chart legend interaction
+    document.querySelectorAll('.pie-legend .legend-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const index = this.getAttribute('data-index');
+            const card = this.closest('.pie-card');
+            const chartId = card.querySelector('canvas').id;
+            const chart = Chart.getChart(chartId);
+            
+            if (chart) {
+                const meta = chart.getDatasetMeta(0);
+                meta.data[index].hidden = !meta.data[index].hidden;
+                chart.update();
+                
+                // Update legend item appearance
+                this.classList.toggle('dimmed');
+            }
+        });
+    });
+});
+
+function updateTimeRange(cardId, range) {
+    const card = document.getElementById(cardId);
+    const chartId = card.querySelector('canvas').id;
+    
+    showLoading(`Loading ${range} days of data...`);
+    
+    // In production, fetch new data from API
+    setTimeout(() => {
+        hideLoading();
+        showToast(`Time range updated to ${range} days`, 'success');
+    }, 1000);
+}
+</script>

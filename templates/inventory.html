@@ -1,0 +1,859 @@
+{% extends "layout.html" %}
+
+{% block title %}Inventory Optimization - AI Supply Chain{% endblock %}
+
+{% block page_title %}AI Inventory Optimization{% endblock %}
+
+{% block page_actions %}
+<div class="btn-group me-2">
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="refreshInventory">
+        <i class="fas fa-sync-alt"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="exportInventory">
+        <i class="fas fa-download"></i> Export
+    </button>
+</div>
+<button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#optimizeModal">
+    <i class="fas fa-magic"></i> Run Optimization
+</button>
+{% endblock %}
+
+{% block content %}
+<!-- Inventory Metrics -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Total Inventory Value</div>
+                        <div class="h4 mb-0">₹12.5M</div>
+                    </div>
+                    <div class="icon-circle bg-primary">
+                        <i class="fas fa-rupee-sign text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-success">
+                    <i class="fas fa-arrow-down me-1"></i>8.2% from last month
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Turnover Ratio</div>
+                        <div class="h4 mb-0">4.2</div>
+                    </div>
+                    <div class="icon-circle bg-success">
+                        <i class="fas fa-rotate text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-success">
+                    <i class="fas fa-arrow-up me-1"></i>0.3 from last quarter
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Stockout Rate</div>
+                        <div class="h4 mb-0">2.3%</div>
+                    </div>
+                    <div class="icon-circle bg-warning">
+                        <i class="fas fa-exclamation-triangle text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-danger">
+                    <i class="fas fa-arrow-up me-1"></i>0.5% from target
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Carrying Cost</div>
+                        <div class="h4 mb-0">₹3.1M</div>
+                    </div>
+                    <div class="icon-circle bg-info">
+                        <i class="fas fa-chart-line text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-2 small text-success">
+                    <i class="fas fa-arrow-down me-1"></i>15% optimized
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Inventory Analysis -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Inventory Analysis</h6>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-secondary active" data-view="chart">Chart</button>
+                    <button class="btn btn-sm btn-outline-secondary" data-view="table">Table</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="chartView">
+                    <canvas id="inventoryAnalysisChart" height="250"></canvas>
+                </div>
+                <div id="tableView" style="display: none;">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="inventoryTable">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Current Stock</th>
+                                    <th>Min Stock</th>
+                                    <th>Max Stock</th>
+                                    <th>Status</th>
+                                    <th>Optimal Qty</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data loaded via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABC Analysis -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-sort-alpha-down me-2"></i>ABC Analysis</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="abc-card abc-a">
+                            <div class="abc-header">
+                                <h5>A Items</h5>
+                                <span class="abc-percentage">15%</span>
+                            </div>
+                            <div class="abc-body">
+                                <div class="abc-value">₹8.4M</div>
+                                <div class="abc-label">70% of total value</div>
+                                <ul class="abc-list">
+                                    <li>Industrial Valves (₹2.1M)</li>
+                                    <li>Precision Motors (₹1.8M)</li>
+                                    <li>Control Panels (₹1.5M)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="abc-card abc-b">
+                            <div class="abc-header">
+                                <h5>B Items</h5>
+                                <span class="abc-percentage">30%</span>
+                            </div>
+                            <div class="abc-body">
+                                <div class="abc-value">₹3.2M</div>
+                                <div class="abc-label">25% of total value</div>
+                                <ul class="abc-list">
+                                    <li>Bearings (₹0.9M)</li>
+                                    <li>Belts & Pulleys (₹0.8M)</li>
+                                    <li>Fasteners (₹0.7M)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="abc-card abc-c">
+                            <div class="abc-header">
+                                <h5>C Items</h5>
+                                <span class="abc-percentage">55%</span>
+                            </div>
+                            <div class="abc-body">
+                                <div class="abc-value">₹0.9M</div>
+                                <div class="abc-label">5% of total value</div>
+                                <ul class="abc-list">
+                                    <li>Bolts & Nuts (₹0.3M)</li>
+                                    <li>Packing Material (₹0.3M)</li>
+                                    <li>Consumables (₹0.3M)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Optimization Panel -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-robot me-2"></i>AI Recommendations</h6>
+            </div>
+            <div class="card-body">
+                <div class="recommendation-list">
+                    <div class="recommendation-item critical">
+                        <div class="recommendation-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h6>Critical Stock Alert</h6>
+                            <p>Product B is below minimum stock. Reorder immediately.</p>
+                            <button class="btn btn-sm btn-danger" onclick="reorderNow('Product B')">Reorder Now</button>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendation-item warning">
+                        <div class="recommendation-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h6>Overstock Warning</h6>
+                            <p>Product D has 45 days of inventory. Consider promotions.</p>
+                            <button class="btn btn-sm btn-warning" onclick="viewPromotions('Product D')">View Options</button>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendation-item info">
+                        <div class="recommendation-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h6>Cost Saving Opportunity</h6>
+                            <p>Consolidate orders for Product C to save 15% on shipping.</p>
+                            <button class="btn btn-sm btn-info" onclick="optimizeShipping('Product C')">Optimize</button>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendation-item success">
+                        <div class="recommendation-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="recommendation-content">
+                            <h6>EOQ Optimization</h6>
+                            <p>Adjust order quantity for Product A to reduce holding costs.</p>
+                            <button class="btn btn-sm btn-success" onclick="applyEOQ('Product A')">Apply</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" id="generateReorder">
+                        <i class="fas fa-clipboard-list me-2"></i>Generate Reorder List
+                    </button>
+                    <button class="btn btn-outline-success" id="runABC">
+                        <i class="fas fa-calculator me-2"></i>Run ABC Analysis
+                    </button>
+                    <button class="btn btn-outline-warning" id="checkSlowMoving">
+                        <i class="fas fa-clock me-2"></i>Check Slow-moving Items
+                    </button>
+                    <button class="btn btn-outline-info" id="safetyStockCalc">
+                        <i class="fas fa-shield-alt me-2"></i>Calculate Safety Stock
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Inventory Status -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Inventory Status</h6>
+            </div>
+            <div class="card-body">
+                <div class="inventory-status">
+                    <div class="status-item">
+                        <div class="status-label">Optimal</div>
+                        <div class="status-bar">
+                            <div class="status-fill optimal" style="width: 65%"></div>
+                        </div>
+                        <div class="status-value">65%</div>
+                    </div>
+                    
+                    <div class="status-item">
+                        <div class="status-label">Low Stock</div>
+                        <div class="status-bar">
+                            <div class="status-fill low" style="width: 20%"></div>
+                        </div>
+                        <div class="status-value">20%</div>
+                    </div>
+                    
+                    <div class="status-item">
+                        <div class="status-label">Critical</div>
+                        <div class="status-bar">
+                            <div class="status-fill critical" style="width: 10%"></div>
+                        </div>
+                        <div class="status-value">10%</div>
+                    </div>
+                    
+                    <div class="status-item">
+                        <div class="status-label">Overstock</div>
+                        <div class="status-bar">
+                            <div class="status-fill overstock" style="width: 5%"></div>
+                        </div>
+                        <div class="status-value">5%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optimization Modal -->
+<div class="modal fade" id="optimizeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Run Inventory Optimization</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="optimizationForm">
+                    <div class="mb-3">
+                        <label class="form-label">Optimization Type</label>
+                        <select class="form-select" id="optType">
+                            <option value="eoq">Economic Order Quantity (EOQ)</option>
+                            <option value="rop">Reorder Point Optimization</option>
+                            <option value="safety">Safety Stock Calculation</option>
+                            <option value="abc">ABC Analysis Update</option>
+                            <option value="full">Full Inventory Optimization</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Products to Include</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="allProducts" checked>
+                            <label class="form-check-label" for="allProducts">
+                                All Products
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="criticalOnly">
+                            <label class="form-check-label" for="criticalOnly">
+                                Critical Items Only
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="aItemsOnly">
+                            <label class="form-check-label" for="aItemsOnly">
+                                A Category Items Only
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Service Level Target</label>
+                        <input type="range" class="form-range" id="serviceLevel" min="85" max="99" step="1" value="95">
+                        <div class="text-center">
+                            <span id="serviceLevelValue">95%</span> Service Level
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Additional Constraints</label>
+                        <textarea class="form-control" rows="2" placeholder="Budget limits, storage constraints, etc."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="runOptimization">
+                    <i class="fas fa-magic me-2"></i>Run Optimization
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.icon-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.abc-card {
+    border-radius: 10px;
+    overflow: hidden;
+    height: 100%;
+}
+
+.abc-a {
+    border: 2px solid #e74c3c;
+}
+
+.abc-b {
+    border: 2px solid #f39c12;
+}
+
+.abc-c {
+    border: 2px solid #3498db;
+}
+
+.abc-header {
+    background: #f8f9fa;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.abc-a .abc-header {
+    background: rgba(231, 76, 60, 0.1);
+}
+
+.abc-b .abc-header {
+    background: rgba(243, 156, 18, 0.1);
+}
+
+.abc-c .abc-header {
+    background: rgba(52, 152, 219, 0.1);
+}
+
+.abc-body {
+    padding: 15px;
+}
+
+.abc-value {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.abc-a .abc-value {
+    color: #e74c3c;
+}
+
+.abc-b .abc-value {
+    color: #f39c12;
+}
+
+.abc-c .abc-value {
+    color: #3498db;
+}
+
+.abc-label {
+    font-size: 12px;
+    color: #6c757d;
+    margin-bottom: 15px;
+}
+
+.abc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 13px;
+}
+
+.abc-list li {
+    padding: 5px 0;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.abc-list li:last-child {
+    border-bottom: none;
+}
+
+.recommendation-item {
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: start;
+}
+
+.recommendation-item.critical {
+    background: rgba(231, 76, 60, 0.1);
+    border-left: 4px solid #e74c3c;
+}
+
+.recommendation-item.warning {
+    background: rgba(243, 156, 18, 0.1);
+    border-left: 4px solid #f39c12;
+}
+
+.recommendation-item.info {
+    background: rgba(52, 152, 219, 0.1);
+    border-left: 4px solid #3498db;
+}
+
+.recommendation-item.success {
+    background: rgba(46, 204, 113, 0.1);
+    border-left: 4px solid #2ecc71;
+}
+
+.recommendation-icon {
+    margin-right: 15px;
+    font-size: 20px;
+}
+
+.recommendation-item.critical .recommendation-icon {
+    color: #e74c3c;
+}
+
+.recommendation-item.warning .recommendation-icon {
+    color: #f39c12;
+}
+
+.recommendation-item.info .recommendation-icon {
+    color: #3498db;
+}
+
+.recommendation-item.success .recommendation-icon {
+    color: #2ecc71;
+}
+
+.recommendation-content h6 {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.recommendation-content p {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.inventory-status {
+    margin-top: 10px;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.status-label {
+    width: 80px;
+    font-size: 13px;
+    color: #6c757d;
+}
+
+.status-bar {
+    flex: 1;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 0 10px;
+}
+
+.status-fill {
+    height: 100%;
+    border-radius: 4px;
+}
+
+.status-fill.optimal {
+    background: #2ecc71;
+}
+
+.status-fill.low {
+    background: #f39c12;
+}
+
+.status-fill.critical {
+    background: #e74c3c;
+}
+
+.status-fill.overstock {
+    background: #3498db;
+}
+
+.status-value {
+    width: 40px;
+    text-align: right;
+    font-weight: bold;
+    font-size: 13px;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/inventory.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize inventory chart
+    initializeInventoryChart();
+    
+    // View toggle
+    document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const view = this.getAttribute('data-view');
+            
+            // Update active button
+            document.querySelectorAll('[data-view]').forEach(b => {
+                b.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+            // Show/hide views
+            if (view === 'chart') {
+                document.getElementById('chartView').style.display = 'block';
+                document.getElementById('tableView').style.display = 'none';
+            } else {
+                document.getElementById('chartView').style.display = 'none';
+                document.getElementById('tableView').style.display = 'block';
+                loadInventoryTable();
+            }
+        });
+    });
+    
+    // Service level slider
+    const serviceLevelSlider = document.getElementById('serviceLevel');
+    const serviceLevelValue = document.getElementById('serviceLevelValue');
+    
+    if (serviceLevelSlider) {
+        serviceLevelSlider.addEventListener('input', function() {
+            serviceLevelValue.textContent = this.value + '%';
+        });
+    }
+    
+    // Run optimization
+    document.getElementById('runOptimization').addEventListener('click', function() {
+        runInventoryOptimization();
+    });
+    
+    // Quick actions
+    document.getElementById('generateReorder').addEventListener('click', generateReorderList);
+    document.getElementById('runABC').addEventListener('click', runABCAnalysis);
+    document.getElementById('checkSlowMoving').addEventListener('click', checkSlowMoving);
+    document.getElementById('safetyStockCalc').addEventListener('click', calculateSafetyStock);
+    
+    // Refresh button
+    document.getElementById('refreshInventory').addEventListener('click', refreshInventoryData);
+    
+    // Export button
+    document.getElementById('exportInventory').addEventListener('click', exportInventoryData);
+});
+
+function runInventoryOptimization() {
+    const optType = document.getElementById('optType').value;
+    
+    showLoading('Running AI optimization...');
+    
+    fetch('/inventory', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            optimization_type: optType,
+            service_level: document.getElementById('serviceLevel').value
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoading();
+        
+        // Close modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('optimizeModal'));
+        modal.hide();
+        
+        // Show results
+        showOptimizationResults(data);
+        showToast('Optimization completed successfully!', 'success');
+    })
+    .catch(error => {
+        hideLoading();
+        showToast('Error running optimization', 'error');
+        console.error('Error:', error);
+    });
+}
+
+function showOptimizationResults(data) {
+    // Create and show results modal
+    const resultsHtml = `
+        <div class="modal fade" id="resultsModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Optimization Results</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Optimization completed. Estimated savings: <strong>₹${data.savings || '1.2M'}</strong>
+                        </div>
+                        
+                        <h6>Recommendations:</h6>
+                        <ul class="list-group">
+                            ${data.recommendations ? data.recommendations.map(rec => `
+                                <li class="list-group-item">${rec}</li>
+                            `).join('') : `
+                                <li class="list-group-item">Adjust order quantities for 15 products</li>
+                                <li class="list-group-item">Update reorder points for critical items</li>
+                                <li class="list-group-item">Reduce safety stock for stable demand items</li>
+                                <li class="list-group-item">Consolidate orders to save shipping costs</li>
+                            `}
+                        </ul>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" onclick="applyOptimization()">
+                            <i class="fas fa-check me-2"></i>Apply Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Clean up existing modal if present
+    const existingModal = document.getElementById('resultsModal');
+    if (existingModal) {
+        const instance = bootstrap.Modal.getInstance(existingModal);
+        if (instance) {
+            instance.dispose();
+        }
+        existingModal.remove();
+    }
+    
+    // Add modal to DOM
+    document.body.insertAdjacentHTML('beforeend', resultsHtml);
+    
+    // Show modal
+    const resultsModal = new bootstrap.Modal(document.getElementById('resultsModal'));
+    resultsModal.show();
+    
+    // Clean up after modal closes
+    document.getElementById('resultsModal').addEventListener('hidden.bs.modal', function() {
+        this.remove();
+    });
+}
+
+function applyOptimization() {
+    showLoading('Applying optimization changes...');
+    
+    setTimeout(() => {
+        hideLoading();
+        showToast('Changes applied successfully!', 'success');
+        
+        // Close modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('resultsModal'));
+        modal.hide();
+        
+        // Refresh data
+        refreshInventoryData();
+    }, 1500);
+}
+
+function generateReorderList() {
+    showLoading('Generating reorder list...');
+    
+    setTimeout(() => {
+        hideLoading();
+        showToast('Reorder list generated', 'success');
+        // In production, would download or show list
+    }, 1000);
+}
+
+function runABCAnalysis() {
+    showLoading('Running ABC analysis...');
+    
+    setTimeout(() => {
+        hideLoading();
+        showToast('ABC analysis updated', 'success');
+        // Refresh ABC display
+    }, 1500);
+}
+
+function checkSlowMoving() {
+    showLoading('Analyzing slow-moving items...');
+    
+    setTimeout(() => {
+        hideLoading();
+        showToast('Slow-moving items identified', 'info');
+        // Show results
+    }, 1200);
+}
+
+function calculateSafetyStock() {
+    showLoading('Calculating safety stock...');
+    
+    setTimeout(() => {
+        hideLoading();
+        showToast('Safety stock calculations complete', 'success');
+    }, 1000);
+}
+
+function refreshInventoryData() {
+    showLoading('Refreshing inventory data...');
+    
+    setTimeout(() => {
+        hideLoading();
+        initializeInventoryChart();
+        showToast('Inventory data refreshed', 'success');
+    }, 800);
+}
+
+function exportInventoryData() {
+    showToast('Exporting inventory data...', 'info');
+    // Implement export functionality
+}
+
+function loadInventoryTable() {
+    // Load inventory table data
+    const tableBody = document.querySelector('#inventoryTable tbody');
+    
+    // Sample data
+    const inventoryData = [
+        { product: 'Product A', current: 450, min: 100, max: 1000, status: 'Optimal', optimal: 500 },
+        { product: 'Product B', current: 85, min: 100, max: 800, status: 'Critical', optimal: 200 },
+        { product: 'Product C', current: 1200, min: 200, max: 1500, status: 'Overstock', optimal: 800 },
+        { product: 'Product D', current: 320, min: 150, max: 700, status: 'Optimal', optimal: 350 },
+        { product: 'Product E', current: 180, min: 200, max: 600, status: 'Low', optimal: 300 }
+    ];
+    
+    tableBody.innerHTML = inventoryData.map(item => `
+        <tr>
+            <td><strong>${item.product}</strong></td>
+            <td>${item.current}</td>
+            <td>${item.min}</td>
+            <td>${item.max}</td>
+            <td>
+                <span class="badge bg-${item.status === 'Optimal' ? 'success' : item.status === 'Critical' ? 'danger' : item.status === 'Overstock' ? 'info' : 'warning'}">
+                    ${item.status}
+                </span>
+            </td>
+            <td>${item.optimal}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary" onclick="reorderNow('${item.product}')">Reorder</button>
+            </td>
+        </tr>
+    `).join('');
+}
+</script>
+{% endblock %}

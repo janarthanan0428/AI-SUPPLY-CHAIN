@@ -1,0 +1,287 @@
+document.addEventListener('DOMContentLoaded', function() {
+    // Generate Report Handler
+    const generateBtn = document.getElementById('generateReportBtn');
+    if (generateBtn) {
+        generateBtn.addEventListener('click', function() {
+            const reportType = document.getElementById('reportType').value;
+            const dateRange = document.getElementById('dateRange').value;
+            const format = document.querySelector('input[name="format"]:checked').id.toUpperCase();
+            
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Generating...';
+            this.disabled = true;
+
+            // Simulate API call delay
+            setTimeout(() => {
+                // Reset button
+                this.innerHTML = originalText;
+                this.disabled = false;
+
+                // Show success message (using generic alert for now, could be toast)
+                // alert(`Success: ${reportType} (${dateRange}) generated in ${format} format.`); // Removed alert to avoid blocking download
+
+                // Add to table
+                addReportToTable(reportType, format);
+                
+                // Trigger Download
+                generateAndDownloadReport(reportType, dateRange, format);
+                
+            }, 1500);
+        });
+    }
+
+    // Export All Handler
+    const exportBtn = document.getElementById('exportAllBtn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', function() {
+            // Show loading
+            const originalContent = this.innerHTML;
+            this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Exporting...';
+            this.disabled = true;
+
+            setTimeout(() => {
+                this.innerHTML = originalContent;
+                this.disabled = false;
+                
+                // Simulate download
+                const today = new Date().toISOString().split('T')[0];
+                const content = "Report ID,Type,Date,Status\n" + "RPT-001,Demand Forecast,2024-01-24,Success\nRPT-002,Inventory Health,2024-01-24,Success";
+                downloadCSV(content, `Supply_Chain_Export_${today}.csv`);
+                
+            }, 1000);
+        });
+    }
+});
+
+function generateAndDownloadReport(type, range, format) {
+    const today = new Date().toISOString().split('T')[0];
+    let content = "";
+    let filename = type.replace(/\s+/g, '_') + '_' + today;
+
+    if (format === 'CSV') {
+        filename += '.csv';
+        if (type.includes('Forecast')) {
+            content = "Product SKU,Predicted Demand,Confidence,Date Range\n" +
+                      "SKU-101,150,95%,Last 30 Days\n" +
+                      "SKU-102,320,89%,Last 30 Days\n" +
+                      "SKU-103,95,98%,Last 30 Days";
+        } else if (type.includes('Inventory')) {
+            content = "Zone,Capacity,Used,Status\n" +
+                      "Zone A,1000,850,High\n" +
+                      "Zone B,5000,2100,Normal\n" +
+                      "Zone C,2000,1950,Critical";
+        } else if (type.includes('Supplier')) {
+            content = "Supplier Name,Reliability Score,Avg Lead Time,Risk Level\n" +
+                      "SteelWorks Ltd,98%,4 days,Low\n" +
+                      "Global Chip Inc,82%,14 days,Medium\n" +
+                      "ChemCorpus,76%,8 days,High";
+        } else {
+            content = "Metric,Value,change\n" +
+                      "Metric A,100,+5%\n" +
+                      "Metric B,200,-2%";
+        }
+        
+        downloadCSV(content, filename);
+    } else {
+        // PDF Generation using jsPDF
+        if (window.jspdf) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Header
+            doc.setFontSize(22);
+            doc.setTextColor(41, 128, 185);
+            doc.text("AI Supply Chain Report", 105, 20, null, null, "center");
+            
+            doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
+            doc.text(type, 105, 35, null, null, "center");
+            
+            // Metadata
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text(`Generated: ${today}`, 20, 50);
+            doc.text(`Range: ${range}`, 20, 55);
+            
+            // Content Line
+            doc.setDrawColor(200);
+            doc.line(20, 60, 190, 60);
+            
+            // Content Body
+            doc.setFontSize(12);
+            doc.setTextColor(0);
+            let yPos = 70;
+            
+            const lines = mockPdfContent(type);
+            lines.forEach(line => {
+                doc.text(line, 20, yPos);
+                yPos += 10;
+            });
+            
+            // Footer
+            doc.setFontSize(8);
+            doc.setTextColor(150);
+            doc.text("Generated by AI Supply Chain Optimization Platform", 105, 280, null, null, "center");
+            
+            doc.save(filename + ".pdf");
+        } else {
+            alert("PDF Library not loaded. Please ensure internet connection for CDN.");
+        }
+    }
+}
+
+function mockPdfContent(type) {
+    if (type.includes('Forecast')) {
+        return [
+            "Executive Summary:",
+            "Demand forecasting algorithms indicate a strong uptrend for Q1.",
+            "",
+            "Key Metrics:",
+            "- SKUs Analyzed: 145",
+            "- Forecast Accuracy: 94.2%",
+            "- Top Growth Category: Electronics (+15%)"
+        ];
+    } else if (type.includes('Inventory')) {
+        return [
+            "Inventory Health Status:",
+            "Current stock levels are optimal across 90% of SKUs.",
+            "",
+            "Alerts:",
+            "- Zone B is reaching capacity limits (85%)",
+            "- 12 SKUs identified as slow-moving",
+            "- Stockout risk detected for High-Priority items"
+        ];
+    } else {
+        return [
+            "General Analysis:",
+            "Operational metrics are performing within expected ranges.",
+            "",
+            "Highlights:",
+            "- Cost efficiency improved by 5%",
+            "- Supplier reliability score stable at 92/100",
+            "- Logistics delays reduced by 12 hours avg"
+        ];
+    }
+}
+
+function downloadCSV(content, filename) {
+    const csvContent = "data:text/csv;charset=utf-8," + content;
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function addReportToTable(type, format) {
+    const tableBody = document.querySelector('table tbody');
+    const today = new Date();
+    const dateStr = today.toISOString().split('T')[0] + ' ' + today.toTimeString().split(' ')[0].substring(0,5);
+    
+    let badgeClass = 'bg-secondary';
+    if (type.includes('Forecast')) badgeClass = 'bg-primary';
+    else if (type.includes('Inventory')) badgeClass = 'bg-warning';
+    else if (type.includes('Supplier')) badgeClass = 'bg-info';
+    else if (type.includes('Cost')) badgeClass = 'bg-danger';
+
+    const newRow = `
+        <tr>
+            <td class="fw-bold animate__animated animate__fadeIn">${type}</td>
+            <td><span class="badge ${badgeClass}">${getCategoryFromType(type)}</span></td>
+            <td>${dateStr}</td>
+            <td><span class="badge bg-success">Ready</span></td>
+            <td>
+                <button class="btn btn-sm btn-outline-info" title="View"><i class="fas fa-eye"></i></button>
+                <button class="btn btn-sm btn-outline-secondary" title="Download ${format}"><i class="fas fa-download"></i></button>
+            </td>
+        </tr>
+    `;
+    
+    tableBody.insertAdjacentHTML('afterbegin', newRow);
+}
+
+function getCategoryFromType(type) {
+    if (type.includes('Forecast')) return 'Forecasting';
+    if (type.includes('Inventory')) return 'Inventory';
+    if (type.includes('Supplier')) return 'Procurement';
+    if (type.includes('Cost')) return 'Financial';
+    if (type.includes('Logistics')) return 'Logistics';
+    return 'General';
+}
+
+function downloadMockCSV() {
+    const csvContent = "data:text/csv;charset=utf-8," 
+        + "Report ID,Type,Date,Status\n"
+        + "RPT-001,Demand Forecast,2024-01-24,Success\n"
+        + "RPT-002,Inventory Health,2024-01-24,Success";
+        
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "supply_chain_reports_export.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function viewReport(btn) {
+    const row = btn.closest('tr');
+    const name = row.cells[0].innerText;
+    const type = row.cells[1].innerText;
+    const date = row.cells[2].innerText;
+    
+    // Simple alert or modal
+    // Since we don't have a content database, we show metadata
+    const modalHtml = `
+        <div class="modal fade" id="viewReportModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">${name}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            This report was generated automatically on ${date}.
+                        </div>
+                        <h6>Report Type: ${type}</h6>
+                        <hr>
+                        <div class="report-preview p-3 bg-light border rounded">
+                            <p class="mb-2"><strong>Executive Summary</strong></p>
+                            <p class="text-muted">
+                                This document provides a comprehensive analysis of the ${type.toLowerCase()} metrics
+                                for the specified period. All KPIs are within the expected range with a 
+                                confidence interval of 95%.
+                            </p>
+                            <p class="mb-0">Please download the full PDF/CSV for detailed itemized data.</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" onclick="generateAndDownloadReport('${name}', 'Last 30 Days', 'PDF')">
+                            <i class="fas fa-download me-2"></i>Download PDF
+                        </button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Safety cleanup
+    const existing = document.getElementById('viewReportModal');
+    if(existing) {
+        // Try-catch for safety if Bootstrap not fully loaded or instance corrupted
+        try {
+            const instance = bootstrap.Modal.getInstance(existing);
+            if(instance) instance.dispose();
+        } catch(e) { console.warn("Modal cleanup warning:", e); }
+        existing.remove();
+    }
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    new bootstrap.Modal(document.getElementById('viewReportModal')).show();
+}

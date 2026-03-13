@@ -1,0 +1,521 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard - AI Supply Chain{% endblock %}
+
+{% block page_title %}Supply Chain Dashboard{% endblock %}
+
+{% block page_actions %}
+<div class="btn-group me-2">
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="refreshBtn">
+        <i class="fas fa-sync-alt"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="exportBtn">
+        <i class="fas fa-download"></i> Export
+    </button>
+</div>
+<div class="dropdown">
+    <button class="btn btn-sm btn-primary dropdown-toggle" type="button" id="timeRangeDropdown" data-bs-toggle="dropdown">
+        <i class="fas fa-calendar-alt"></i> Last 30 Days
+    </button>
+    <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="#" data-range="7">Last 7 Days</a></li>
+        <li><a class="dropdown-item" href="#" data-range="30">Last 30 Days</a></li>
+        <li><a class="dropdown-item" href="#" data-range="90">Last Quarter</a></li>
+        <li><a class="dropdown-item" href="#" data-range="365">Last Year</a></li>
+    </ul>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Key Metrics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Inventory Turnover
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ metrics.inventory_turnover }}</div>
+                        <div class="mt-2 mb-0">
+                            <span class="text-success mr-2">
+                                <i class="fas fa-arrow-up"></i> 12%
+                            </span>
+                            <span class="text-nowrap">Since last month</span>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-rotate fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Forecast Accuracy
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ metrics.forecast_accuracy }}%</div>
+                        <div class="mt-2 mb-0">
+                            <span class="text-success mr-2">
+                                <i class="fas fa-arrow-up"></i> 5%
+                            </span>
+                            <span class="text-nowrap">Since last month</span>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            On-Time Delivery
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ metrics.on_time_delivery }}%</div>
+                        <div class="mt-2 mb-0">
+                            <span class="text-success mr-2">
+                                <i class="fas fa-arrow-up"></i> 8%
+                            </span>
+                            <span class="text-nowrap">Since last month</span>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-truck-fast fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Cost Reduction
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ metrics.cost_reduction }}%</div>
+                        <div class="mt-2 mb-0">
+                            <span class="text-success mr-2">
+                                <i class="fas fa-arrow-down"></i> 15.8%
+                            </span>
+                            <span class="text-nowrap">Since last quarter</span>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-rupee-sign fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <!-- Demand Forecast Chart -->
+    <div class="col-xl-8 col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Demand Forecast vs Actual</h6>
+                <div class="dropdown no-arrow">
+                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in">
+                        <a class="dropdown-item" href="#" id="toggleForecast">Toggle Forecast</a>
+                        <a class="dropdown-item" href="#" id="exportChart">Export Chart</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="chart-area">
+                    <canvas id="demandChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Inventory Status -->
+    <div class="col-xl-4 col-lg-5">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Inventory Status</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-pie pt-4">
+                    <canvas id="inventoryChart" height="250"></canvas>
+                </div>
+                <div class="mt-4 text-center small">
+                    <span class="mr-2">
+                        <i class="fas fa-circle text-success"></i> Optimal
+                    </span>
+                    <span class="mr-2">
+                        <i class="fas fa-circle text-warning"></i> Low
+                    </span>
+                    <span class="mr-2">
+                        <i class="fas fa-circle text-danger"></i> Critical
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts and Supply Chain Flow -->
+<div class="row">
+    <!-- Recent Alerts -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-danger">
+                    <i class="fas fa-exclamation-triangle"></i> Recent Alerts
+                </h6>
+                <a href="{{ url_for('alerts') }}" class="btn btn-sm btn-outline-danger">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Severity</th>
+                                <th>Description</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alert in alerts[:5] %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if alert.severity == 'high' else 'warning' if alert.severity == 'medium' else 'info' }}">
+                                        {{ alert.type }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if alert.severity == 'high' %}
+                                    <span class="badge bg-danger">High</span>
+                                    {% elif alert.severity == 'medium' %}
+                                    <span class="badge bg-warning">Medium</span>
+                                    {% else %}
+                                    <span class="badge bg-info">Low</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-truncate" style="max-width: 200px;">{{ alert.description }}</td>
+                                <td>{{ alert.time }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Supply Chain Flow -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-project-diagram"></i> Supply Chain Flow
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="supply-chain-flow">
+                    <div class="flow-container">
+                        <div class="flow-stage" data-stage="suppliers">
+                            <div class="stage-icon">
+                                <i class="fas fa-industry"></i>
+                            </div>
+                            <div class="stage-label">Suppliers</div>
+                            <div class="stage-status text-success">
+                                <i class="fas fa-check-circle"></i> Normal
+                            </div>
+                        </div>
+                        
+                        <div class="flow-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                        
+                        <div class="flow-stage" data-stage="manufacturer">
+                            <div class="stage-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <div class="stage-label">Manufacturer</div>
+                            <div class="stage-status text-success">
+                                <i class="fas fa-check-circle"></i> Normal
+                            </div>
+                        </div>
+                        
+                        <div class="flow-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                        
+                        <div class="flow-stage" data-stage="distribution">
+                            <div class="stage-icon">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            <div class="stage-label">Distribution</div>
+                            <div class="stage-status text-warning">
+                                <i class="fas fa-exclamation-triangle"></i> Delayed
+                            </div>
+                        </div>
+                        
+                        <div class="flow-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                        
+                        <div class="flow-stage" data-stage="retailer">
+                            <div class="stage-icon">
+                                <i class="fas fa-store"></i>
+                            </div>
+                            <div class="stage-label">Retailer</div>
+                            <div class="stage-status text-success">
+                                <i class="fas fa-check-circle"></i> Normal
+                            </div>
+                        </div>
+                        
+                        <div class="flow-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                        
+                        <div class="flow-stage" data-stage="customers">
+                            <div class="stage-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stage-label">Customers</div>
+                            <div class="stage-status text-success">
+                                <i class="fas fa-check-circle"></i> Normal
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flow-metrics mt-4">
+                        <div class="row text-center">
+                            <div class="col">
+                                <div class="metric-value">98%</div>
+                                <div class="metric-label">Supplier Reliability</div>
+                            </div>
+                            <div class="col">
+                                <div class="metric-value">94%</div>
+                                <div class="metric-label">Production Efficiency</div>
+                            </div>
+                            <div class="col">
+                                <div class="metric-value">87%</div>
+                                <div class="metric-label">Delivery On-time</div>
+                            </div>
+                            <div class="col">
+                                <div class="metric-value">95%</div>
+                                <div class="metric-label">Customer Satisfaction</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Recommendations -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-robot"></i> AI Recommendations
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="card recommendation-card border-left-primary">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-box text-primary me-2"></i>
+                                    Inventory Optimization
+                                </h6>
+                                <p class="card-text">Reorder Product B (SKU: PRD-002) to avoid stockout in 3 days.</p>
+                                <button class="btn btn-sm btn-primary">Take Action</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="card recommendation-card border-left-success">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-route text-success me-2"></i>
+                                    Route Optimization
+                                </h6>
+                                <p class="card-text">Alternative route available that saves 45 mins delivery time.</p>
+                                <button class="btn btn-sm btn-success">View Route</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="card recommendation-card border-left-warning">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-chart-line text-warning me-2"></i>
+                                    Demand Insight
+                                </h6>
+                                <p class="card-text">Expected 15% demand increase for Product D next week.</p>
+                                <button class="btn btn-sm btn-warning">Adjust Forecast</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize charts with data from Flask
+        const demandChartData = {{ demand_chart|tojson|safe }};
+        const inventoryChartData = {{ inventory_chart|tojson|safe }};
+        
+        initializeDashboardCharts(demandChartData, inventoryChartData);
+        
+        // Refresh button
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Refreshing...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                location.reload();
+            }, 800);
+        });
+        
+        // Export button
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            try {
+                if (typeof window.jspdf === 'undefined') {
+                    showToast("PDF library loading...", "info");
+                    // It should represent loading here, but generally library should be there
+                }
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                doc.setFontSize(20);
+                doc.text("Executive Supply Chain Summary", 20, 20);
+                doc.setFontSize(10);
+                doc.text(`Generated: ${new Date().toLocaleString()}`, 20, 30);
+                doc.line(20, 32, 190, 32);
+                
+                // Add Metrics
+                doc.setFontSize(14);
+                doc.text("Key Performance Indicators", 20, 45);
+                
+                let y = 55;
+                const metrics = [
+                    { label: "Inventory Turnover", value: "{{ metrics.inventory_turnover }}" },
+                    { label: "Forecast Accuracy", value: "{{ metrics.forecast_accuracy }}%" },
+                    { label: "On-Time Delivery", value: "{{ metrics.on_time_delivery }}%" },
+                    { label: "Cost Reduction", value: "{{ metrics.cost_reduction }}%" }
+                ];
+                
+                metrics.forEach(m => {
+                    doc.text(`${m.label}: ${m.value}`, 25, y);
+                    y += 10;
+                });
+                
+                // Add Alerts
+                y += 10;
+                doc.text("Recent Critical Alerts", 20, y);
+                y += 10;
+                
+                // We'll just grab the text content from the table
+                const alertRows = document.querySelectorAll('table tbody tr');
+                doc.setFontSize(10);
+                alertRows.forEach((row, i) => {
+                     if (i < 5) {
+                         const type = row.cells[0]?.innerText.trim();
+                         const desc = row.cells[2]?.innerText.trim();
+                         doc.text(`- [${type}] ${desc}`, 25, y);
+                         y += 7;
+                     }
+                });
+                
+                doc.save('dashboard_report.pdf');
+                showToast("Dashboard export complete", "success");
+            } catch(e) {
+                console.error(e);
+                showToast("Export failed: " + e.message, "error");
+            }
+        });
+        
+        // Time range dropdown
+        document.querySelectorAll('#timeRangeDropdown + .dropdown-menu .dropdown-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const range = this.getAttribute('data-range');
+                updateDashboardTimeRange(range);
+            });
+        });
+    });
+    
+    function updateDashboardTimeRange(range) {
+        // Update the dropdown button text
+        const dropdownBtn = document.getElementById('timeRangeDropdown');
+        const ranges = {
+            '7': 'Last 7 Days',
+            '30': 'Last 30 Days',
+            '90': 'Last Quarter',
+            '365': 'Last Year'
+        };
+        dropdownBtn.innerHTML = `<i class="fas fa-calendar-alt"></i> ${ranges[range]}`;
+        
+        // Fetch new data for the selected range
+        fetchDashboardData(range);
+    }
+    
+    function fetchDashboardData(range) {
+        // Show loading state
+        const loadingToast = new bootstrap.Toast(document.getElementById('loadingToast'));
+        loadingToast.show();
+        
+        // Fetch updated data
+        fetch(`/api/dashboard-data?range=${range}`)
+            .then(response => response.json())
+            .then(data => {
+                // Update charts with new data
+                updateCharts(data);
+                
+                // Hide loading
+                loadingToast.hide();
+                
+                // Show success message
+                showToast('Data updated successfully!', 'success');
+            })
+            .catch(error => {
+                console.error('Error fetching dashboard data:', error);
+                showToast('Failed to update data', 'error');
+                loadingToast.hide();
+            });
+    }
+</script>
+{% endblock %}

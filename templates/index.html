@@ -1,0 +1,358 @@
+{% extends "layout.html" %}
+
+{% block title %}AI Supply Chain Optimization{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8 hero-content">
+                <h1 class="display-3 fw-bold mb-4">
+                    AI-Powered Supply Chain
+                    <span class="highlight d-block mt-2">for Indian Manufacturing</span>
+                </h1>
+                <p class="lead mb-5 mx-auto w-75">
+                    Predict demand, optimize inventory, and detect disruptions with our 
+                    intelligent AI system designed specifically for the Indian manufacturing sector.
+                </p>
+                <div class="d-flex justify-content-center gap-3 mb-5">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg shadow-lg px-5">
+                            <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg shadow-lg px-5">
+                            <i class="fas fa-sign-in-alt me-2"></i>Get Started
+                        </a>
+                        <a href="#features" class="btn btn-outline-primary btn-lg px-5">
+                            <i class="fas fa-info-circle me-2"></i>Learn More
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section id="features" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Key Features</h2>
+            <p class="text-muted">Powered by Artificial Intelligence</p>
+        </div>
+        
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon bg-primary">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h4>AI Demand Forecasting</h4>
+                    <p>Predict future demand with 95% accuracy using machine learning algorithms trained on historical data.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon bg-success">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <h4>Inventory Optimization</h4>
+                    <p>Automatically calculate optimal stock levels, reorder points, and safety stock using EOQ models.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon bg-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h4>Disruption Detection</h4>
+                    <p>Real-time monitoring and alerts for supply chain disruptions with AI-powered anomaly detection.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon bg-info">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <h4>Route Optimization</h4>
+                    <p>Optimize delivery routes to reduce transportation costs and improve delivery times by up to 30%.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon bg-danger">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4>Real-time Analytics</h4>
+                    <p>Interactive dashboards with real-time metrics and customizable reports for data-driven decisions.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon bg-purple">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h4>Multi-role Support</h4>
+                    <p>Designed for Demand Planners, Inventory Managers, Procurement Heads, and Supply Chain Directors.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Supply Chain Flow -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">End-to-End Supply Chain Optimization</h2>
+            <p class="text-muted">AI-powered coordination across all stages</p>
+        </div>
+        
+        <div class="supply-chain-flow-large">
+            <div class="flow-stage-large">
+                <div class="stage-icon-large">
+                    <i class="fas fa-industry"></i>
+                </div>
+                <h5>Suppliers</h5>
+                <p>Raw material forecasting & delivery optimization</p>
+            </div>
+            
+            <div class="flow-arrow-large">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            
+            <div class="flow-stage-large">
+                <div class="stage-icon-large">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <h5>Manufacturer</h5>
+                <p>Production planning & resource optimization</p>
+            </div>
+            
+            <div class="flow-arrow-large">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            
+            <div class="flow-stage-large">
+                <div class="stage-icon-large">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <h5>Distribution</h5>
+                <p>Logistics & route optimization</p>
+            </div>
+            
+            <div class="flow-arrow-large">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            
+            <div class="flow-stage-large">
+                <div class="stage-icon-large">
+                    <i class="fas fa-store"></i>
+                </div>
+                <h5>Retailer</h5>
+                <p>Stock level management & sales prediction</p>
+            </div>
+            
+            <div class="flow-arrow-large">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            
+            <div class="flow-stage-large">
+                <div class="stage-icon-large">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h5>Customers</h5>
+                <p>Demand analysis & feedback integration</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Trusted by Indian Manufacturers</h2>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-text">
+                        "This AI system reduced our inventory costs by 25% and improved forecast accuracy to 92%."
+                    </div>
+                    <div class="testimonial-author">
+                        <strong>Rajesh Kumar</strong>
+                        <span>Supply Chain Director, AutoParts Ltd.</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-text">
+                        "The disruption alerts helped us avoid a major production stoppage. ROI in 3 months!"
+                    </div>
+                    <div class="testimonial-author">
+                        <strong>Priya Sharma</strong>
+                        <span>Operations Head, Textile Manufacturers</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-text">
+                        "Perfect for Indian manufacturing challenges. The AI understands our unique requirements."
+                    </div>
+                    <div class="testimonial-author">
+                        <strong>Anil Patel</strong>
+                        <span>CEO, Precision Engineering Co.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-4">Ready to Optimize Your Supply Chain?</h2>
+        <p class="mb-4 lead">Join 100+ Indian manufacturers who trust our AI system</p>
+        
+        <div class="d-flex justify-content-center gap-3">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg px-4">
+                    <i class="fas fa-rocket me-2"></i>Go to Dashboard
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg px-4">
+                    <i class="fas fa-user-plus me-2"></i>Start Free Trial
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero-section {
+    padding: 100px 0;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.feature-card {
+    padding: 30px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    height: 100%;
+    transition: transform 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+}
+
+.feature-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    color: white;
+    font-size: 24px;
+}
+
+.bg-purple {
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+}
+
+.supply-chain-flow-large {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.flow-stage-large {
+    text-align: center;
+    padding: 20px;
+    flex: 1;
+    min-width: 180px;
+}
+
+.stage-icon-large {
+    width: 80px;
+    height: 80px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 32px;
+    color: #3498db;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.flow-arrow-large {
+    font-size: 24px;
+    color: #95a5a6;
+    padding: 0 20px;
+}
+
+.testimonial-card {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    height: 100%;
+}
+
+.testimonial-text {
+    font-style: italic;
+    margin-bottom: 20px;
+    color: #555;
+}
+
+.testimonial-author {
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+}
+
+.testimonial-author strong {
+    display: block;
+    color: #2c3e50;
+}
+
+.testimonial-author span {
+    font-size: 14px;
+    color: #7f8c8d;
+}
+
+@media (max-width: 768px) {
+    .supply-chain-flow-large {
+        flex-direction: column;
+    }
+    
+    .flow-arrow-large {
+        transform: rotate(90deg);
+        margin: 20px 0;
+    }
+}
+</style>
+{% endblock %}

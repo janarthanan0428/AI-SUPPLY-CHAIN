@@ -1,0 +1,644 @@
+<!-- Metric Card -->
+<div class="metric-card {{ extra_classes }}">
+    <div class="metric-icon {{ icon_color }}">
+        <i class="{{ icon_class }}"></i>
+    </div>
+    <div class="metric-content">
+        <div class="metric-value">{{ value }}</div>
+        <div class="metric-label">{{ label }}</div>
+        {% if trend %}
+        <div class="metric-trend {{ 'up' if trend.direction == 'up' else 'down' }}">
+            <i class="fas fa-arrow-{{ 'up' if trend.direction == 'up' else 'down' }}"></i>
+            {{ trend.value }}
+        </div>
+        {% endif %}
+    </div>
+    {% if badge %}
+    <div class="metric-badge badge {{ badge_class }}">{{ badge }}</div>
+    {% endif %}
+</div>
+
+<style>
+.metric-card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    transition: all 0.3s;
+    position: relative;
+    height: 100%;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.metric-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    color: white;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.metric-content {
+    flex: 1;
+}
+
+.metric-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--dark-color);
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.metric-label {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    margin-bottom: 8px;
+}
+
+.metric-trend {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.metric-trend.up {
+    color: #2ecc71;
+}
+
+.metric-trend.down {
+    color: #e74c3c;
+}
+
+.metric-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 0.7rem;
+    padding: 3px 8px;
+}
+</style>
+
+<!-- Alert Card -->
+<div class="alert-card alert-{{ severity }} {{ extra_classes }}">
+    <div class="alert-icon">
+        <i class="{{ icon_class }}"></i>
+    </div>
+    <div class="alert-content">
+        <div class="alert-header">
+            <h6 class="alert-title">{{ title }}</h6>
+            <span class="alert-time">{{ time }}</span>
+        </div>
+        <p class="alert-message">{{ message }}</p>
+        {% if actions %}
+        <div class="alert-actions">
+            {% for action in actions %}
+            <button class="btn btn-sm {{ action.class }}" onclick="{{ action.onclick }}">
+                <i class="{{ action.icon }}"></i> {{ action.label }}
+            </button>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% if dismissible %}
+    <button class="alert-close" onclick="dismissAlert(this)">
+        <i class="fas fa-times"></i>
+    </button>
+    {% endif %}
+</div>
+
+<style>
+.alert-card {
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: start;
+    position: relative;
+    transition: all 0.3s;
+}
+
+.alert-card:hover {
+    transform: translateX(5px);
+}
+
+.alert-critical {
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.1) 0%, rgba(231, 76, 60, 0.05) 100%);
+    border-left: 4px solid #e74c3c;
+}
+
+.alert-high {
+    background: linear-gradient(135deg, rgba(243, 156, 18, 0.1) 0%, rgba(243, 156, 18, 0.05) 100%);
+    border-left: 4px solid #f39c12;
+}
+
+.alert-medium {
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.1) 0%, rgba(52, 152, 219, 0.05) 100%);
+    border-left: 4px solid #3498db;
+}
+
+.alert-low {
+    background: linear-gradient(135deg, rgba(155, 89, 182, 0.1) 0%, rgba(155, 89, 182, 0.05) 100%);
+    border-left: 4px solid #9b59b6;
+}
+
+.alert-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    color: white;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.alert-critical .alert-icon {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.alert-high .alert-icon {
+    background: linear-gradient(135deg, #f39c12 0%, #d35400 100%);
+}
+
+.alert-medium .alert-icon {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.alert-low .alert-icon {
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+}
+
+.alert-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.alert-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.alert-title {
+    margin: 0;
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.alert-time {
+    font-size: 0.75rem;
+    color: #95a5a6;
+}
+
+.alert-message {
+    margin: 0 0 10px 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.alert-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.alert-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: #95a5a6;
+    cursor: pointer;
+    padding: 5px;
+    font-size: 12px;
+}
+
+.alert-close:hover {
+    color: #e74c3c;
+}
+</style>
+
+<script>
+function dismissAlert(button) {
+    const card = button.closest('.alert-card');
+    card.style.opacity = '0';
+    card.style.transform = 'translateX(-20px)';
+    
+    setTimeout(() => {
+        card.remove();
+        showToast('Alert dismissed', 'info');
+    }, 300);
+}
+</script>
+
+<!-- Product Card -->
+<div class="product-card {{ 'low-stock' if stock_status == 'low' else 'critical-stock' if stock_status == 'critical' else '' }}">
+    <div class="product-header">
+        <h6 class="product-name">{{ name }}</h6>
+        <span class="product-sku">{{ sku }}</span>
+    </div>
+    
+    <div class="product-stock">
+        <div class="stock-info">
+            <div class="stock-value">{{ current_stock }} units</div>
+            <div class="stock-label">Current Stock</div>
+        </div>
+        <div class="stock-bar">
+            <div class="stock-fill" style="width: {{ stock_percentage }}%"></div>
+        </div>
+        <div class="stock-limits">
+            <span class="stock-min">Min: {{ min_stock }}</span>
+            <span class="stock-max">Max: {{ max_stock }}</span>
+        </div>
+    </div>
+    
+    <div class="product-details">
+        <div class="detail">
+            <span class="detail-label">Lead Time:</span>
+            <span class="detail-value">{{ lead_time }} days</span>
+        </div>
+        <div class="detail">
+            <span class="detail-label">Demand:</span>
+            <span class="detail-value">{{ avg_demand }}/day</span>
+        </div>
+        <div class="detail">
+            <span class="detail-label">EOQ:</span>
+            <span class="detail-value">{{ eoq }}</span>
+        </div>
+    </div>
+    
+    <div class="product-actions">
+        <button class="btn btn-sm btn-outline-primary" onclick="reorderProduct('{{ sku }}')">
+            <i class="fas fa-shopping-cart"></i> Reorder
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="viewProductDetails('{{ sku }}')">
+            <i class="fas fa-chart-line"></i> Analyze
+        </button>
+    </div>
+</div>
+
+<style>
+.product-card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    transition: all 0.3s;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.product-card.low-stock {
+    border-left: 4px solid #f39c12;
+    background: linear-gradient(135deg, rgba(243, 156, 18, 0.05) 0%, rgba(243, 156, 18, 0.02) 100%);
+}
+
+.product-card.critical-stock {
+    border-left: 4px solid #e74c3c;
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.05) 0%, rgba(231, 76, 60, 0.02) 100%);
+}
+
+.product-header {
+    margin-bottom: 15px;
+}
+
+.product-name {
+    margin: 0 0 5px 0;
+    color: var(--dark-color);
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.product-sku {
+    font-size: 0.8rem;
+    color: #95a5a6;
+    background: #f8f9fa;
+    padding: 2px 8px;
+    border-radius: 10px;
+    display: inline-block;
+}
+
+.product-stock {
+    margin-bottom: 15px;
+}
+
+.stock-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.stock-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark-color);
+}
+
+.stock-label {
+    font-size: 0.8rem;
+    color: #7f8c8d;
+}
+
+.stock-bar {
+    height: 6px;
+    background: #e9ecef;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.stock-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #2ecc71 0%, #27ae60 100%);
+    transition: width 0.5s;
+}
+
+.product-card.low-stock .stock-fill {
+    background: linear-gradient(90deg, #f39c12 0%, #d35400 100%);
+}
+
+.product-card.critical-stock .stock-fill {
+    background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.stock-limits {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #95a5a6;
+}
+
+.product-details {
+    margin-bottom: 15px;
+    flex: 1;
+}
+
+.detail {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+}
+
+.detail-label {
+    color: #666;
+}
+
+.detail-value {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.product-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.product-actions .btn {
+    flex: 1;
+    font-size: 0.8rem;
+}
+</style>
+
+<script>
+function reorderProduct(sku) {
+    showLoading(`Generating reorder for ${sku}...`);
+    
+    // In production, make API call
+    setTimeout(() => {
+        hideLoading();
+        showToast(`Reorder request sent for ${sku}`, 'success');
+    }, 1000);
+}
+
+function viewProductDetails(sku) {
+    // Navigate to product details page
+    window.location.href = `/products/${sku}`;
+}
+</script>
+
+<!-- Supplier Card -->
+<div class="supplier-card">
+    <div class="supplier-header">
+        <div class="supplier-avatar">
+            <i class="fas fa-industry"></i>
+        </div>
+        <div class="supplier-info">
+            <h6 class="supplier-name">{{ name }}</h6>
+            <div class="supplier-rating">
+                {% for i in range(5) %}
+                <i class="fas fa-star {{ 'filled' if i < rating else '' }}"></i>
+                {% endfor %}
+                <span class="rating-value">{{ rating }}/5</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="supplier-stats">
+        <div class="stat">
+            <div class="stat-value">{{ reliability }}%</div>
+            <div class="stat-label">Reliability</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">{{ lead_time }} days</div>
+            <div class="stat-label">Avg Lead Time</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">{{ quality }}%</div>
+            <div class="stat-label">Quality Score</div>
+        </div>
+    </div>
+    
+    <div class="supplier-products">
+        <h6>Materials Supplied:</h6>
+        <div class="product-tags">
+            {% for product in products %}
+            <span class="product-tag">{{ product }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="supplier-actions">
+        <button class="btn btn-sm btn-outline-primary" onclick="contactSupplier('{{ id }}')">
+            <i class="fas fa-phone"></i> Contact
+        </button>
+        <button class="btn btn-sm btn-outline-success" onclick="placeOrder('{{ id }}')">
+            <i class="fas fa-cart-plus"></i> Order
+        </button>
+        <button class="btn btn-sm btn-outline-info" onclick="viewSupplierDetails('{{ id }}')">
+            <i class="fas fa-chart-bar"></i> Analytics
+        </button>
+    </div>
+</div>
+
+<style>
+.supplier-card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    transition: all 0.3s;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.supplier-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.supplier-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.supplier-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    margin-right: 15px;
+}
+
+.supplier-info {
+    flex: 1;
+}
+
+.supplier-name {
+    margin: 0 0 5px 0;
+    color: var(--dark-color);
+    font-weight: 600;
+}
+
+.supplier-rating {
+    display: flex;
+    align-items: center;
+}
+
+.supplier-rating .fa-star {
+    color: #ddd;
+    font-size: 14px;
+    margin-right: 2px;
+}
+
+.supplier-rating .fa-star.filled {
+    color: #f39c12;
+}
+
+.rating-value {
+    margin-left: 8px;
+    font-size: 0.8rem;
+    color: #7f8c8d;
+}
+
+.supplier-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.supplier-stats .stat {
+    text-align: center;
+}
+
+.supplier-stats .stat-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark-color);
+    margin-bottom: 3px;
+}
+
+.supplier-stats .stat-label {
+    font-size: 0.75rem;
+    color: #7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.supplier-products {
+    margin-bottom: 20px;
+    flex: 1;
+}
+
+.supplier-products h6 {
+    margin: 0 0 10px 0;
+    color: var(--dark-color);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.product-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.product-tag {
+    background: #f8f9fa;
+    color: #666;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    border: 1px solid #e9ecef;
+}
+
+.supplier-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.supplier-actions .btn {
+    flex: 1;
+    font-size: 0.8rem;
+}
+</style>
+
+<script>
+function contactSupplier(supplierId) {
+    // Implement contact functionality
+    showToast(`Contacting supplier ${supplierId}...`, 'info');
+}
+
+function placeOrder(supplierId) {
+    // Implement order placement
+    showToast(`Creating order with supplier ${supplierId}...`, 'info');
+}
+
+function viewSupplierDetails(supplierId) {
+    // Navigate to supplier details
+    window.location.href = `/suppliers/${supplierId}`;
+}
+</script>
